@@ -833,14 +833,14 @@ if (scrollDownBtn) {
 }
 
 const mvpCounts = {
-  "King K Rool": 15,
+  "King K Rool": 16,
   "Red Kritter": 10,
   "Donkey Kong": 16,
   "Brown Kritter": 15,
   "Bowser": 26,
-  "Unc": 10,
+  "Unc": 11,
   "Hammer Bro": 11,
-  "Fire Bro": 20,
+  "Fire Bro": 21,
   "Dry Bones": 6,
   "Birdo": 9,
   "Boomerang Bro": 9,
@@ -870,11 +870,11 @@ const mvpCounts = {
   "Blue Kritter": 5,
   "Petey Piranha": 23,
   "Trinity": 1,
-  "Yellow Pianta": 11,
+  "Yellow Pianta": 12,
   "MJ HeeHee": 1,
   "Magikoopa": 1,
   "Green Dry Bones": 1,
-  "Red Magikoopa": 2,
+  "Red Magikoopa": 3,
   "Saddam Hussein": 2,
   "Pianta": 7,
   "Yellow Shy Guy": 2,
@@ -947,14 +947,14 @@ const playoffMvpCounts = {
 
 window.mvpS3Counts = {
   "Brido": 1,
-  "Fire Bro": 4,
+  "Fire Bro": 5,
   "Green Magikoopa": 1,
   "Kritter": 1,
-  "King K Rool": 2,
+  "King K Rool": 3,
   "Boomerang Bro": 3,
   "Donkey Kong": 3,
   "Red Pianta": 2,
-  "Unc": 2,
+  "Unc": 3,
   "Peach": 1,
   "Blue Kritter": 1,
   "Brown Kritter": 2,
@@ -962,12 +962,13 @@ window.mvpS3Counts = {
   "Pianta": 1,
   "Red Yoshi": 1,
   "Yellow Toad": 1,
-  "Yellow Pianta": 2,
+  "Yellow Pianta": 3,
   "Petey Piranha": 3,
   "Funky Kong": 2,
   "Lebron James": 1,
   "Wiggler": 1,
-  "Blooper": 1
+  "Blooper": 1,
+  "Red Magikoopa": 1
 
 
 };

@@ -462,6 +462,16 @@ const standings = {
         { team: "(Julian) The Golden Horde", wins: 4, losses: 6, diff: -15 },
         { team: "(Carby) KevinG's Diaper Delinquents", wins: 2, losses: 8, diff: -18 },
         { team: "(BenR) Mario & Yoshi Sweatshop", wins: 2, losses: 8, diff: -76 }
+    ],
+    "Season8": [
+        { team: "Jmo", wins: 8, losses: 2, diff: 40 },
+        { team: "HarryKirch", wins: 7, losses: 3, diff: 13 },
+        { team: "Carby", wins: 6, losses: 4, diff: 21 },
+        { team: "BenT", wins: 6, losses: 4, diff: 17 },
+        { team: "Tom", wins: 4, losses: 6, diff: -7 },
+        { team: "Julian", wins: 4, losses: 6, diff: -9 },
+        { team: "Kircher", wins: 4, losses: 6, diff: -25 },
+        { team: "BenR", wins: 1, losses: 9, diff: -50 }
     ]
 };
 
@@ -637,6 +647,31 @@ const playoffs = {
             name: "Finals",
             matches: [
                 { team1: "(Kircher) Toadsworths Disciples", score1: 3, team2: "(Tom) The Sons of Kirk", score2: 2}
+            ]
+        }
+    ]
+  },
+  "Season8": {
+    rounds: [
+        {
+            name: "Round 1",
+            matches: [
+                { team1: "Tom", score1: 2, team2: "BenT", score2: 1 },
+                { team1: "Carby", score1: 2, team2: "Julian", score2: 0 }
+                
+            ]
+        },
+        {
+            name: "Semifinals",
+            matches: [
+                { team1: "HarryKirch", score1: 1, team2: "Carby", score2: 2 },
+                { team1: "Jmo", score1: 2, team2: "Tom", score2: 0 }
+            ]
+        },
+        {
+            name: "Finals",
+            matches: [
+                { team1: "Jmo", score1: 0, team2: "Carby", score2: 0}
             ]
         }
     ]
@@ -833,14 +868,14 @@ if (scrollDownBtn) {
 }
 
 const mvpCounts = {
-  "King K Rool": 16,
+  "King K Rool": 17,
   "Red Kritter": 10,
-  "Donkey Kong": 16,
+  "Donkey Kong": 17,
   "Brown Kritter": 15,
   "Bowser": 26,
-  "Unc": 11,
+  "Unc": 12,
   "Hammer Bro": 11,
-  "Fire Bro": 21,
+  "Fire Bro": 22,
   "Dry Bones": 6,
   "Birdo": 9,
   "Boomerang Bro": 9,
@@ -909,22 +944,22 @@ const mvpCounts = {
 
 const playoffMvpCounts = {
   "Bowser": 14,
-  "Donkey Kong": 9,
-  "Petey Piranha": 9,
-  "Brown Kritter": 2,
+  "Donkey Kong": 10,
+  "Petey Piranha": 12,
+  "Brown Kritter": 3,
   "Red Kritter": 2,
   "Green Dry Bones": 2,
   "Blue Dry Bones": 3,
-  "Fire Bro": 6,
+  "Fire Bro": 7,
   "King K Rool": 2,
   "Birdo": 3,
   "Toadette": 1,
-  "Pianta": 7,
+  "Pianta": 8,
   "Funky Kong": 1,
   "Unc": 7,
   "MJ HeeHee": 1,
   "Wiggler": 2,
-  "Boomerang Bro": 4,
+  "Boomerang Bro": 5,
   "Yellow Toad": 1,
   "Mrs.Claus": 1,
   "Hammer Bro": 2,
@@ -943,18 +978,20 @@ const playoffMvpCounts = {
   "Tung Tung Tung Sahur": 3,
   "Kritter": 1,
   "Frozone": 1,
+  "Badlands": 1,
+  "Livvy Dunne": 1
 };
 
 window.mvpS3Counts = {
   "Brido": 1,
-  "Fire Bro": 5,
+  "Fire Bro": 6,
   "Green Magikoopa": 1,
   "Kritter": 1,
-  "King K Rool": 3,
+  "King K Rool": 4,
   "Boomerang Bro": 3,
-  "Donkey Kong": 3,
+  "Donkey Kong": 4,
   "Red Pianta": 2,
-  "Unc": 3,
+  "Unc": 4,
   "Peach": 1,
   "Blue Kritter": 1,
   "Brown Kritter": 2,

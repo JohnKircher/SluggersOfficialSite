@@ -671,7 +671,7 @@ const playoffs = {
         {
             name: "Finals",
             matches: [
-                { team1: "Jmo", score1: 0, team2: "Carby", score2: 0}
+                { team1: "Jmo", score1: 0, team2: "Carby", score2: 3}
             ]
         }
     ]
@@ -945,7 +945,7 @@ const mvpCounts = {
 const playoffMvpCounts = {
   "Bowser": 14,
   "Donkey Kong": 10,
-  "Petey Piranha": 12,
+  "Petey Piranha": 14,
   "Brown Kritter": 3,
   "Red Kritter": 2,
   "Green Dry Bones": 2,
@@ -979,7 +979,8 @@ const playoffMvpCounts = {
   "Kritter": 1,
   "Frozone": 1,
   "Badlands": 1,
-  "Livvy Dunne": 1
+  "Livvy Dunne": 1,
+  "Blooper": 1
 };
 
 window.mvpS3Counts = {
@@ -1023,13 +1024,13 @@ const championCounts = {
   "Dark Bones": 2,
   "Bowser": 2,
   "Fire Bro": 3,
-  "Yellow Toad": 1,
+  "Yellow Toad": 2,
   "Borat": 1,
   "Mrs.Claus": 1,
   "Yellow Shy Guy": 1, 
   "Paragoomba": 1,
   "Yoshi": 2,
-  "Petey Piranha": 1,
+  "Petey Piranha": 2,
   "Yellow Pianta": 1,
   "Tsitsipas": 1,
   "Frozone": 2,
@@ -1043,7 +1044,7 @@ const championCounts = {
   "Wario": 1,
   "Boomerang Bro": 1,
   "Yellow Magikoopa": 1,
-  "Carby": 1,
+  "Carby": 2,
   "Doc Brown": 1,
   "Rizzler": 1,
   "Dry Bones": 1,
@@ -1061,6 +1062,14 @@ const championCounts = {
   "Noki": 1,
   "Mr. Incredible": 1,
   "Syndrome": 1,
+  "Baby Peach": 1,
+  "Blooper": 1,
+  "Kritter": 1,
+  "Lara Croft": 1,
+  "Livvy Dunne": 1,
+  "Toadette": 1,
+  "Wiggler": 1,
+  "Yellow Yoshi": 1
 
 };
 

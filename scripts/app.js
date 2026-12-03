@@ -1367,13 +1367,17 @@ if (characterGrid) {
 
   showLoader?.("🧢 Loading Characters...");
 
-  loadAllTimeCharacterStats()
-    .then(() => {
+  async function initializeCharacterPage() {
+    try {
+      if (await window.leagueResults?.show("career")) return;
+      await loadAllTimeCharacterStats();
       renderCharacters(window.characters, showingPitching);
-    })
-    .finally(() => {
+    } finally {
       hideLoader?.();
-    });
+    }
+  }
+
+  initializeCharacterPage();
 
   
 

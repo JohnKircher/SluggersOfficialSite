@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Current Season | Super Sluggers League</title>
   <link rel="stylesheet" href="styles/main.css" />
+  <link rel="stylesheet" href="styles/league-results.css" />
   <link rel="icon" type="image/jpg" href="favicon.jpg" />
 
   <style>
@@ -58,6 +59,8 @@
   <button id="adminToggle" style="position:fixed;top:10px;right:10px;z-index:999;display:none;">Toggle Admin Mode</button>
   <div id="adminPanel" style="display:none;"></div>
 
+  <main id="verified-league" class="verified-league" hidden></main>
+  <div id="league-archive">
 
   <section class="characters-section">
     <div class="season-tabs-scroll">
@@ -107,6 +110,7 @@
   </section>
 
   <script src="scripts/rosters.js"></script>
+  <script src="scripts/league-results.js"></script>
   <script src="scripts/app.js"></script>
   <script>
     function showLoader(text = "📅 Loading Season...") {
@@ -122,6 +126,7 @@
       showLoader("📅 Loading Season...");
 
       try {
+        if (await window.leagueResults?.show("season")) return;
         await loadMatchesFromAPI();
         await loadAllTimeCharacterStats();
         await loadPlayerStats();
@@ -754,5 +759,6 @@
     </div>
   </div>
 
+  </div>
 </body>
 </html>

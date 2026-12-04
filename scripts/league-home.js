@@ -3,6 +3,8 @@ async function updateHomeLeagueResults() {
   const latestFinal = document.getElementById("home-latest-final");
   if (!seasonLabel || !latestFinal) return;
 
+  if (window.SLUGGERS_OFFICIAL_SEASON9) seasonLabel.textContent = "Season 9";
+  else if (window.SLUGGERS_TEST_SITE) seasonLabel.textContent = "Season 9 Test";
   const snapshot = await window.leagueResults?.load?.();
   const label = snapshot?.season.label.trim();
   if (!label) return;
@@ -17,7 +19,11 @@ async function updateHomeLeagueResults() {
   const homeName = home?.displayName || home?.name;
   if (!awayName || !homeName || !Number.isSafeInteger(away.score) || !Number.isSafeInteger(home.score)) return;
 
-  latestFinal.querySelector("a").textContent = `Latest final · ${awayName} ${away.score}, ${homeName} ${home.score}`;
+  const link = latestFinal.querySelector("a");
+  link.textContent = `Latest final · ${awayName} ${away.score}, ${homeName} ${home.score}`;
+  if ((window.SLUGGERS_TEST_SITE || window.SLUGGERS_OFFICIAL_SEASON9) && latest.matchId) {
+    link.href = `season.html#${encodeURIComponent(latest.matchId)}`;
+  }
   latestFinal.hidden = false;
 }
 

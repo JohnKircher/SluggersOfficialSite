@@ -59,3 +59,39 @@
 .verified-league .standings-table tbody th {
   background: transparent;
 }
+
+.league-season-tabs {
+  margin: 1rem 0;
+  justify-content: flex-start;
+}
+
+.league-upcoming-game {
+  display: grid;
+  gap: .35rem;
+  border: 1px solid #667a97;
+  border-radius: .5rem;
+  padding: .75rem;
+  margin: .5rem 0;
+}
+
+.league-player-label {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+}
+
+.league-player-label img {
+  width: 1.6rem;
+  height: 1.6rem;
+  object-fit: contain;
+  border-radius: .2rem;
+}
+
+.league-stadium-image {
+  display: block;
+  width: min(100%, 24rem);
+  max-height: 12rem;
+  object-fit: cover;
+  border-radius: .45rem;
+  margin: .75rem 0;
+}

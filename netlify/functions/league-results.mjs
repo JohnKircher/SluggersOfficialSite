@@ -8,6 +8,7 @@ export default async function leagueResults(request, context) {
   const handler = createLeagueResultsHandler({
     activeSeason: process.env.SLUGGERS_ACTIVE_SEASON,
     publishToken: process.env.SLUGGERS_PUBLISH_TOKEN,
+    official: true,
     openStore: () => getStore({ name: 'league-results', consistency: 'strong' }),
   });
   return handler(request);

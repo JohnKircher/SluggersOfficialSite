@@ -1,0 +1,328 @@
+{
+  "builtIn": [
+    [
+      "Mario",
+      "Mario"
+    ],
+    [
+      "Luigi",
+      "Luigi"
+    ],
+    [
+      "Donkey Kong",
+      "Donkey Kong"
+    ],
+    [
+      "Diddy Kong",
+      "Diddy Kong"
+    ],
+    [
+      "Peach",
+      "Peach"
+    ],
+    [
+      "Daisy",
+      "Daisy"
+    ],
+    [
+      "Yoshi",
+      "Yoshi"
+    ],
+    [
+      "Baby Mario",
+      "Baby Mario"
+    ],
+    [
+      "Baby Luigi",
+      "Baby Luigi"
+    ],
+    [
+      "Bowser",
+      "Bowser"
+    ],
+    [
+      "Wario",
+      "Wario"
+    ],
+    [
+      "Waluigi",
+      "Waluigi"
+    ],
+    [
+      "Koopa Troopa",
+      "Koopa Troopa"
+    ],
+    [
+      "Toad",
+      "Red Toad"
+    ],
+    [
+      "Boo",
+      "Boo"
+    ],
+    [
+      "Toadette",
+      "Toadette"
+    ],
+    [
+      "Shy Guy",
+      "Shy Guy"
+    ],
+    [
+      "Birdo",
+      "Birdo"
+    ],
+    [
+      "Monty Mole",
+      "Monty Mole"
+    ],
+    [
+      "Bowser Jr",
+      "Bowser Jr."
+    ],
+    [
+      "Red Koopa Paratroopa",
+      "Koopa Paratroopa"
+    ],
+    [
+      "Pianta",
+      "Blue Pianta"
+    ],
+    [
+      "Red Pianta",
+      "Red Pianta"
+    ],
+    [
+      "Yellow Pianta",
+      "Yellow Pianta"
+    ],
+    [
+      "Noki",
+      "Blue Noki"
+    ],
+    [
+      "Red Noki",
+      "Red Noki"
+    ],
+    [
+      "Green Noki",
+      "Green Noki"
+    ],
+    [
+      "Hammer Bro",
+      "Hammer Bro."
+    ],
+    [
+      "Toadsworth",
+      "Toadsworth"
+    ],
+    [
+      "Blue Toad",
+      "Blue Toad"
+    ],
+    [
+      "Yellow Toad",
+      "Yellow Toad"
+    ],
+    [
+      "Green Toad",
+      "Green Toad"
+    ],
+    [
+      "Purple Toad",
+      "Purple Toad"
+    ],
+    [
+      "Magikoopa",
+      "Magikoopa"
+    ],
+    [
+      "Red Magikoopa",
+      "Red Magikoopa"
+    ],
+    [
+      "Green Magikoopa",
+      "Green Magikoopa"
+    ],
+    [
+      "Yellow Magikoopa",
+      "Yellow Magikoopa"
+    ],
+    [
+      "King Boo",
+      "King Boo"
+    ],
+    [
+      "Petey Piranha",
+      "Petey Piranha"
+    ],
+    [
+      "Dixie Kong",
+      "Dixie Kong"
+    ],
+    [
+      "Goomba",
+      "Goomba"
+    ],
+    [
+      "Paragoomba",
+      "Paragoomba"
+    ],
+    [
+      "Red Koopa Troopa",
+      "Red Koopa Troopa"
+    ],
+    [
+      "Koopa Paratroopa",
+      "Green Koopa Paratroopa"
+    ],
+    [
+      "Blue Shy Guy",
+      "Blue Shy Guy"
+    ],
+    [
+      "Yellow Shy Guy",
+      "Yellow Shy Guy"
+    ],
+    [
+      "Green Shy Guy",
+      "Green Shy Guy"
+    ],
+    [
+      "Black Shy Guy",
+      "Gray Shy Guy"
+    ],
+    [
+      "Dry Bones",
+      "Dry Bones"
+    ],
+    [
+      "Green Dry Bones",
+      "Green Dry Bones"
+    ],
+    [
+      "Dark Bones",
+      "Dark Bones"
+    ],
+    [
+      "Blue Dry Bones",
+      "Blue Dry Bones"
+    ],
+    [
+      "Fire Bro",
+      "Fire Bro."
+    ],
+    [
+      "Boomerang Bro",
+      "Boomerang Bro."
+    ],
+    [
+      "Wiggler",
+      "Wiggler"
+    ],
+    [
+      "Blooper",
+      "Blooper"
+    ],
+    [
+      "Funky Kong",
+      "Funky Kong"
+    ],
+    [
+      "Tiny Kong",
+      "Tiny Kong"
+    ],
+    [
+      "Kritter",
+      "Kritter"
+    ],
+    [
+      "Blue Kritter",
+      "Blue Kritter"
+    ],
+    [
+      "Red Kritter",
+      "Red Kritter"
+    ],
+    [
+      "Brown Kritter",
+      "Brown Kritter"
+    ],
+    [
+      "King K Rool",
+      "King K. Rool"
+    ],
+    [
+      "Baby Peach",
+      "Baby Peach"
+    ],
+    [
+      "Baby Daisy",
+      "Baby Daisy"
+    ],
+    [
+      "Baby DK",
+      "Baby DK"
+    ],
+    [
+      "Red Yoshi",
+      "Red Yoshi"
+    ],
+    [
+      "Blue Yoshi",
+      "Blue Yoshi"
+    ],
+    [
+      "Yellow Yoshi",
+      "Yellow Yoshi"
+    ],
+    [
+      "Light Blue Yoshi",
+      "Light Blue Yoshi"
+    ],
+    [
+      "Pink Yoshi",
+      "Pink Yoshi"
+    ]
+  ],
+  "miis": [
+    "MJ HeeHee",
+    "Rizzler",
+    "Badlands",
+    "Livvy Dunne",
+    "Lebron James",
+    "Borat",
+    "Unc",
+    "Diminutive",
+    "Matt",
+    "Pops",
+    "Winnie The Pooh",
+    "Tung Tung Tung Sahur"
+  ],
+  "miiEngineSlots": [
+    "Red Mii",
+    "Orange Mii",
+    "Yellow Mii",
+    "Light Green Mii",
+    "Green Mii",
+    "Blue Mii",
+    "Light Blue Mii",
+    "Pink Mii",
+    "Purple Mii",
+    "Brown Mii",
+    "White Mii",
+    "Black Mii",
+    "Red Mii (F)",
+    "Orange Mii (F)",
+    "Yellow Mii (F)",
+    "Light Green Mii (F)",
+    "Green Mii (F)",
+    "Blue Mii (F)",
+    "Light Blue Mii (F)",
+    "Pink Mii (F)",
+    "Purple Mii (F)",
+    "Brown Mii (F)",
+    "White Mii (F)",
+    "Black Mii (F)"
+  ]
+}

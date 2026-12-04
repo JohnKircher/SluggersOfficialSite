@@ -49,7 +49,7 @@ async function loadMatchesFromAPI() {
 
   // ✅ Step 2: Generate preview only for unplayed matches that have no preview
   for (const match of matches) {
-    if (match.score === "0 - 0" && !match.preview && match.previewEligible?.toLowerCase() === "yes") {
+    if (!window.SLUGGERS_TEST_SITE && match.score === "0 - 0" && !match.preview && match.previewEligible?.toLowerCase() === "yes") {
       try {
         match.preview = await generatePreview(match, standingsMap);
         console.log(`🔮 Preview for ${match.home} vs ${match.away}:`, match.preview);
@@ -1073,9 +1073,18 @@ const championCounts = {
 
 };
 
+window.leagueCharacterAwards = { mvp: mvpCounts, champion: championCounts, playoffMvp: playoffMvpCounts, mii: miiMeta, captains };
 const characterGrid = document.getElementById("characterGrid");
+const dedicatedTestCast = document.getElementById("season-cast")
+  && (window.SLUGGERS_TEST_SITE === true || window.SLUGGERS_OFFICIAL_SEASON9 === true)
+  && !new URLSearchParams(location.search).has("archive");
 
-if (characterGrid) {
+if (characterGrid && !dedicatedTestCast) {
+
+  const viewingTestTotals = window.SLUGGERS_TEST_SITE === true && !new URLSearchParams(location.search).has("archive");
+  const safeText = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  })[character]);
 
   document.getElementById('resetFiltersBtn').addEventListener('click', resetFilters);
 
@@ -1102,7 +1111,8 @@ if (characterGrid) {
       card.setAttribute('data-doubles', char.doubles);
       card.setAttribute('data-triples', char.triples);
       card.setAttribute('data-hits', char.hits);
-      card.setAttribute('data-mvps', mvpCounts[char.name] || 0);
+      const mvpCount = (mvpCounts[char.name] || 0) + (viewingTestTotals ? char.recordedMvps ?? 0 : 0);
+      card.setAttribute('data-mvps', mvpCount);
       card.setAttribute('data-champs', championCounts[char.name] || 0);
       card.dataset.name = char.name;
       
@@ -1116,7 +1126,6 @@ if (characterGrid) {
 
 
 
-      const mvpCount = mvpCounts[char.name];
       const mvpBadge = (window.displayMode === "miis")
         ? ''  // ❌ No MVP badge for Miis
         : (mvpCount ? `<div class="mvp-badge">${mvpCount}⭐</div>` : '');
@@ -1137,8 +1146,8 @@ if (characterGrid) {
           const p = window.pitchingStats[char.name];
           statSection = `
             <p>IP: ${p.ip}</p>
-            <p>ERA: ${p.era.toFixed(2)}</p>
-            <p>BAA: ${p.baa.toFixed(3)}</p>
+            <p>${p.archivedRates ? 'Archived ' : ''}ERA: ${p.era.toFixed(2)}</p>
+            <p>${p.archivedRates ? 'Archived ' : ''}BAA: ${p.baa.toFixed(3)}</p>
             <p>SO: ${p.so}</p>
           `;
           card.dataset.ip = p.ip;
@@ -1159,10 +1168,11 @@ if (characterGrid) {
             <p>Games Played: ${char.gp}</p>
             <p>PA: ${char.pa}</p>
             <p>Hits: ${char.hits}</p>
-            <p>AVG: ${char.avg.toFixed(3)}</p>
-            <p>OBP: ${char.obp.toFixed(3)}</p>
-            <p>SLG: ${char.slg.toFixed(3)}</p>
+            <p>${char.archivedRates ? 'Archived ' : ''}AVG: ${char.avg.toFixed(3)}</p>
+            <p>${char.archivedRates ? 'Archived ' : ''}OBP: ${char.obp.toFixed(3)}</p>
+            <p>${char.archivedRates ? 'Archived ' : ''}SLG: ${char.slg.toFixed(3)}</p>
             <p>HR: ${char.hr}</p>
+            ${viewingTestTotals && char.rbi != null ? `<p>RBI: ${char.rbi}</p>` : ''}
             <p>2B: ${char.doubles} | 3B: ${char.triples}</p>
           `;
       }
@@ -1173,9 +1183,9 @@ if (characterGrid) {
         ${championBadge}
         ${(window.displayMode !== "miis" && playoffMvpCounts[char.name]) ? 
           `<div class="playoff-mvp-badge">${playoffMvpCounts[char.name]}💎</div>` : ''}
-        <img src="${char.image}" alt="${char.name}">
-        <h3>${char.name}</h3>
-        ${window.displayMode !== "miis" ? `<p>Class: ${char.class}</p>` : ''}
+        ${char.image ? `<img src="${safeText(char.image)}" alt="${safeText(char.name)}"${viewingTestTotals ? ' loading="lazy" decoding="async" width="120" height="120"' : ''}>` : ''}
+        <h3>${safeText(char.name)}</h3>
+        ${window.displayMode !== "miis" ? `<p>Class: ${safeText(char.class)}</p>` : ''}
         ${statSection}
       `;
 
@@ -1288,9 +1298,8 @@ if (characterGrid) {
         bVal = playoffMvpCounts[b.dataset.name] || 0;
       }
       else if (sortBy === 'mvps') {
-        // For MVPs, we'll use the mvpCounts object directly
-        aVal = mvpCounts[a.dataset.name] || 0;
-        bVal = mvpCounts[b.dataset.name] || 0;
+        aVal = Number(a.dataset.mvps);
+        bVal = Number(b.dataset.mvps);
       } 
       else if (sortBy === 'champs') {
       aVal = championCounts[a.dataset.name] || 0;
@@ -1369,6 +1378,15 @@ if (characterGrid) {
 
   async function initializeCharacterPage() {
     try {
+      if (viewingTestTotals) {
+        const data = await window.leagueResults.load();
+        await window.leagueResults.show("career", data);
+        const { characters, pitching } = await window.leagueResults.testCareerCards(data);
+        window.characters = characters;
+        window.pitchingStats = pitching;
+        renderCharacters(characters, showingPitching);
+        return;
+      }
       if (await window.leagueResults?.show("career")) return;
       await loadAllTimeCharacterStats();
       renderCharacters(window.characters, showingPitching);

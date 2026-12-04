@@ -104,6 +104,28 @@ test('existing box scores cannot be replaced in a newer snapshot', async () => {
   assert.equal((await put(report([revised, match('fixture-2')]))).status, 409);
 });
 
+test('official publication allows only audited RBI corrections and rejects practice fixtures', async () => {
+  const { get, put } = setup({ official: true });
+  assert.equal((await put(report([match('s9-test-01')]))).status, 422);
+  const base = match('s9-01');
+  for (const team of base.teams) for (const row of team.batting) row.counts.RBI = 0;
+  assert.equal((await put(report([base]))).status, 200);
+
+  const revised = structuredClone(base);
+  revised.teams[1].batting[0].counts.RBI = 1;
+  const update = report([revised]);
+  update.snapshot.corrections = [{ matchId: 's9-01', side: 'home', playerId: 'home-0',
+    previous: 0, value: 1, recordedAt: '2026-12-04T08:00:00Z' }];
+  update.revision += 1;
+  const unrecordedChange = structuredClone(update);
+  unrecordedChange.snapshot.matches[0].teams[0].batting[0].counts.RBI = 1;
+  assert.equal((await put(unrecordedChange)).status, 409);
+  assert.equal((await put(update)).status, 200);
+  assert.equal((await (await get()).json()).matches[0].teams[1].batting[0].counts.RBI, 1);
+  const erasedAudit = report([revised, match('s9-02'), match('s9-03')]);
+  assert.equal((await put(erasedAudit)).status, 409);
+});
+
 test('a confirmed MVP can be appended once and must belong to the match', async () => {
   const { get, put } = setup();
   await put(report());

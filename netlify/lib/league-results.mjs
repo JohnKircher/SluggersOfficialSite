@@ -4,6 +4,7 @@ import { isDeepStrictEqual } from 'node:util';
 const MAX_BYTES = 4 * 1024 * 1024;
 const SEASON_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const EXHIBITION_ID = /(?:^|[^a-z0-9])(?:preview|pilot|exhibition)(?:$|[^a-z0-9])/i;
+const PRACTICE_ID = /(?:^|[^a-z0-9])(?:test|rehearsal)(?:$|[^a-z0-9])/i;
 const PUBLIC_MATCH_FIELDS = new Set([
   'matchId', 'attemptId', 'battingFirstTeam', 'day', 'innings', 'items',
   'mercy', 'mvp', 'playedAt', 'stadium', 'stars', 'teams',
@@ -113,7 +114,24 @@ function careerTable(snapshot) {
     });
 }
 
-function validate(envelope, activeSeason) {
+function rbiCorrection(event) {
+  return object(event) && Object.keys(event).length === 6 && text(event.matchId) && text(event.playerId)
+    && SIDES.has(event.side) && count(event.previous) && count(event.value) && event.previous !== event.value
+    && text(event.recordedAt) && Number.isFinite(Date.parse(event.recordedAt));
+}
+
+function applyRbiCorrection(match, event, reverse = false) {
+  const team = match?.teams.find(row => row.side === event.side);
+  const player = team?.batting.find(row => row.playerId === event.playerId);
+  const [previous, value] = reverse ? [event.value, event.previous] : [event.previous, event.value];
+  if (!player || player.counts.RBI !== previous) return false;
+  const otherRbi = team.batting.reduce((sum, row) => sum + (row === player ? 0 : row.counts.RBI), 0);
+  if (!count(otherRbi) || otherRbi + value > team.score) return false;
+  player.counts.RBI = value;
+  return true;
+}
+
+function validate(envelope, activeSeason, official) {
   if (!object(envelope) || !count(envelope.revision) || envelope.revision === 0 || !object(envelope.snapshot)) {
     return 'Expected a positive revision and an official league snapshot.';
   }
@@ -123,6 +141,9 @@ function validate(envelope, activeSeason) {
   }
   if (!list(snapshot.matches, match) || !snapshot.matches.length || !unique(snapshot.matches, 'matchId')) {
     return 'Expected completed official matches with unique match IDs.';
+  }
+  if (official && snapshot.matches.some(row => PRACTICE_ID.test(row.matchId))) {
+    return 'Practice games cannot be published as official results.';
   }
   if (!list(snapshot.standings, standingsRow) || !unique(snapshot.standings, 'id')
       || !tables(snapshot.seasonStats, player) || !careerTable(snapshot.allTimeStats)
@@ -137,15 +158,33 @@ function validate(envelope, activeSeason) {
       })) {
     return 'The MVP list does not match the commissioner-confirmed game awards.';
   }
-  if (revision !== snapshot.matches.length + awards.size) {
-    return 'Count one revision per official match and confirmed MVP.';
+  const corrections = snapshot.corrections === undefined ? [] : snapshot.corrections;
+  if (!list(corrections, rbiCorrection) || corrections.length > 1000 || (!official && corrections.length)) {
+    return 'Expected an ordered audit of approved RBI corrections.';
+  }
+  if (corrections.length) {
+    const games = new Map(snapshot.matches.map(row => [row.matchId, structuredClone(row)]));
+    for (const event of corrections.toReversed()) {
+      if (!applyRbiCorrection(games.get(event.matchId), event, true)) return 'An RBI correction does not match the box score.';
+    }
+  }
+  if (revision !== snapshot.matches.length + awards.size + corrections.length) {
+    return 'Count one revision per official match, confirmed MVP, and approved correction.';
   }
   return null;
 }
 
 function retainsHistory(previous, next) {
+  const priorCorrections = previous.corrections ?? [];
+  const nextCorrections = next.corrections ?? [];
+  if (!isDeepStrictEqual(priorCorrections, nextCorrections.slice(0, priorCorrections.length))) return false;
+  const adjusted = new Map(previous.matches.map(row => [row.matchId, structuredClone(row)]));
+  for (const event of nextCorrections.slice(priorCorrections.length)) {
+    const game = adjusted.get(event.matchId);
+    if (game && !applyRbiCorrection(game, event)) return false;
+  }
   const nextMatches = new Map(next.matches.map(match => [match.matchId, match]));
-  for (const { mvp, ...match } of previous.matches) {
+  for (const { mvp, ...match } of adjusted.values()) {
     const update = nextMatches.get(match.matchId);
     if (!update) return false;
     const { mvp: updatedMvp, ...updatedMatch } = update;
@@ -185,9 +224,10 @@ async function writeRevision(store, key, incoming) {
   return problem(409, 'Another official publication is in progress.', { revision: current?.data.revision ?? 0 });
 }
 
-export function createLeagueResultsHandler({ activeSeason, publishToken, openStore }) {
+export function createLeagueResultsHandler({ activeSeason, publishToken, openStore, official = false }) {
   return async function handler(request) {
-    if (!text(activeSeason) || !SEASON_ID.test(activeSeason) || EXHIBITION_ID.test(activeSeason)) return unavailable();
+    if (!text(activeSeason) || !SEASON_ID.test(activeSeason) || EXHIBITION_ID.test(activeSeason)
+      || (official && PRACTICE_ID.test(activeSeason))) return unavailable();
     const key = `season/${activeSeason}`;
     try {
       if (request.method === 'GET') {
@@ -216,7 +256,7 @@ export function createLeagueResultsHandler({ activeSeason, publishToken, openSto
         if (!(error instanceof SyntaxError)) throw error;
         return problem(400, 'The submitted JSON could not be read.');
       }
-      const error = validate(incoming, activeSeason);
+      const error = validate(incoming, activeSeason, official);
       if (error) return problem(422, error);
       return await writeRevision(openStore(), key, { revision: incoming.revision, snapshot: incoming.snapshot });
     } catch {

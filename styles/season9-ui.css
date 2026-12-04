@@ -1,0 +1,501 @@
+.verified-league:has(> .s9-season) {
+  --s9-panel: #212121;
+  --s9-border: #373737;
+  --s9-muted: #b6b6b6;
+  --s9-blue: #60bdff;
+  --s9-gold: #ffda35;
+  --s9-green: #66e694;
+  --s9-red: #ff7479;
+  max-width: 112rem;
+  margin: 1.4rem auto 3rem;
+  padding-inline: clamp(.75rem, 2.5vw, 2.5rem);
+}
+
+.verified-league:has(> .s9-season) > header {
+  justify-content: space-between;
+  margin-bottom: .75rem;
+}
+
+.verified-league:has(> .s9-season) > header h1 {
+  font-size: clamp(1.5rem, 2.7vw, 2.4rem);
+}
+
+.verified-league:has(> .s9-season) > header a {
+  color: var(--s9-muted);
+}
+
+.s9-season .s9-nav {
+  border-bottom: 1px solid var(--s9-border);
+  background: #141414;
+  padding-block: 0;
+  border-radius: .7rem .7rem 0 0;
+}
+
+.s9-season .s9-nav .tab {
+  padding: .95rem .95rem;
+  margin: 0;
+  font-size: .96rem;
+}
+
+.s9-season .s9-view {
+  margin: 1.3rem 0 2.1rem;
+}
+
+.s9-view-title {
+  font-size: clamp(1.2rem, 1.8vw, 1.6rem);
+  margin-bottom: .85rem;
+}
+
+.s9-empty, .s9-standings-note {
+  color: var(--s9-muted);
+  line-height: 1.5;
+}
+
+.s9-empty {
+  padding: .9rem;
+  border: 1px solid var(--s9-border);
+  border-radius: .65rem;
+}
+
+.s9-standings-note {
+  margin-top: .65rem;
+  font-size: .9rem;
+}
+
+.s9-seeding-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem 1.25rem;
+  padding-block: .1rem .65rem;
+  font-size: .875rem;
+}
+
+.s9-seeding-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+}
+
+.s9-seeding-legend span::before {
+  content: "";
+  width: .5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.s9-seed-bye { color: var(--s9-gold); }
+.s9-seed-qualifier { color: var(--s9-green); }
+.s9-seed-out { color: var(--s9-red); }
+
+.s9-standings {
+  border: 1px solid var(--s9-border);
+  border-radius: .6rem;
+  background: #1a1a1a;
+}
+
+.s9-season .s9-standings .standings-table {
+  margin: 0;
+  min-width: 40rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.s9-season .s9-standings .standings-table thead th {
+  color: var(--s9-blue);
+  background: #303030;
+}
+
+.s9-season .s9-standings .standings-table tbody th {
+  color: inherit;
+  font-weight: 700;
+}
+
+.s9-season .s9-standings .standings-table :is(th, td) {
+  padding: .85rem .95rem;
+}
+
+.s9-season .s9-standings .standings-table tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+
+.s9-standing-team {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem .6rem;
+}
+
+.s9-division {
+  border-radius: 99rem;
+  padding: .1rem .46rem;
+  font-size: .76rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+  color: #092a22;
+  background: #c2f4d8;
+}
+
+.s9-division.s9-west {
+  color: #0e2941;
+  background: #cde8ff;
+}
+
+.s9-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: .65rem .9rem;
+  padding: .75rem .9rem;
+  margin-bottom: 1rem;
+  background: #202020;
+  border: 1px solid var(--s9-border);
+  border-radius: .7rem;
+}
+
+.s9-filter-line, .s9-stat-rules {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: .65rem .9rem;
+  width: 100%;
+}
+
+.s9-stat-rules {
+  padding-top: .6rem;
+  border-top: 1px solid var(--s9-border);
+}
+
+.s9-field {
+  display: grid;
+  gap: .3rem;
+  font-size: .87rem;
+  font-weight: 650;
+}
+
+.s9-season :is(select, input) {
+  min-height: 2.45rem;
+  padding: .35rem .6rem;
+  border: 1px solid #505050;
+  border-radius: .45rem;
+  background: #282828;
+  color: #f7f7f7;
+  color-scheme: dark;
+  font: inherit;
+  font-weight: 500;
+}
+
+.s9-rule {
+  display: flex;
+  gap: .38rem;
+}
+
+.s9-rule input { inline-size: 5.7rem; }
+
+.s9-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 2.45rem;
+  padding: .45rem .8rem;
+  color: #091d2d;
+  background: var(--s9-blue);
+  border: 1px solid transparent;
+  border-radius: .45rem;
+  font: inherit;
+  font-size: .88rem;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease;
+}
+
+.s9-button:hover { background: #a2d8ff; }
+.s9-secondary { border-color: #555; background: #2b2b2b; color: #f2f2f2; }
+.s9-secondary:hover { background: #3b3b3b; border-color: #767676; }
+.s9-season :is(button, select, input):focus-visible { outline: 2px solid var(--s9-blue); outline-offset: 3px; }
+
+.s9-stat-filter .s9-filter-line > button:not(.s9-secondary) {
+  color: var(--s9-gold);
+  background: #222;
+  border-color: var(--s9-gold);
+}
+
+.s9-stat-filter .s9-filter-line > button:not(.s9-secondary):hover {
+  color: #211a00;
+  background: var(--s9-gold);
+}
+
+.s9-roster {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.7rem, 1fr));
+  gap: .7rem;
+}
+
+.s9-roster .s9-player {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: .7rem;
+  margin: 0;
+  background: #222;
+  border: 1px solid var(--s9-border);
+  border-radius: .65rem;
+}
+
+.s9-roster .s9-player.captain-card {
+  background: linear-gradient(145deg, #fff283, #f9c830);
+  color: #1c1400;
+  border-color: #ffe67a;
+  box-shadow: 0 0 .8rem rgb(255 215 0 / .22);
+}
+
+.s9-roster .s9-player img {
+  width: 100%;
+  height: clamp(5.2rem, 11vw, 8rem);
+  object-fit: contain;
+  border-radius: .35rem;
+  background: #262323;
+  margin-bottom: .43rem;
+}
+
+.s9-player h3 {
+  font-size: .95rem;
+  margin: 0 0 .15rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.s9-player-class, .s9-team-label, .s9-player-empty {
+  font-size: .81rem;
+  margin: .09rem 0;
+}
+
+.s9-team-label { color: var(--s9-blue); font-weight: 700; }
+.captain-card .s9-team-label { color: #103853; }
+.s9-player-empty { opacity: .8; }
+
+.s9-player-stats {
+  display: grid;
+  margin-top: .4rem;
+  gap: .13rem;
+  font-size: .78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.s9-player-stats div {
+  display: flex;
+  justify-content: space-between;
+  padding-inline: .3rem;
+  gap: .2rem;
+}
+
+.verified-league .s9-leaders {
+  margin-top: 1rem;
+  background: var(--s9-panel);
+  border-color: var(--s9-border);
+}
+
+.s9-season .s9-match-week { margin: .85rem 0 1.4rem; }
+.s9-match-week > h3 { font-size: 1.05rem; margin-bottom: .55rem; }
+
+.s9-match-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: .85rem;
+}
+
+.s9-match-card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+  background: var(--s9-panel);
+  border: 1px solid var(--s9-border);
+  border-radius: .75rem;
+  overflow: hidden;
+  transition: border-color .15s ease;
+}
+
+.s9-match-card:focus-within, .s9-match-card:hover { border-color: #666; }
+.s9-match-cover { position: relative; overflow: hidden; background: #292929; }
+
+.s9-venue-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: center 35%;
+}
+
+.s9-match-cover .s9-match-badge { position: absolute; right: .6rem; top: .6rem; }
+
+.s9-match-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: .3rem;
+  padding: .16rem .42rem;
+  font-size: .76rem;
+  font-weight: 750;
+  line-height: 1.35;
+  background: #363636;
+  color: #f4f4f4;
+}
+
+.s9-badge-final { background: #191919; }
+.s9-badge-won { color: #a4f5bc; background: #103c22; }
+.s9-badge-lost { color: #ffc2c5; background: #552129; }
+.s9-badge-day { color: #082c47; background: #c3e7ff; }
+.s9-badge-night { color: #ffe28a; background: #253b5b; }
+
+.s9-match-content {
+  padding: .7rem;
+  display: flex;
+  flex-direction: column;
+  gap: .45rem;
+}
+
+.s9-match-venue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem .45rem;
+  font-size: .77rem;
+}
+
+.s9-match-venue:empty { display: none; }
+.s9-ban { color: #ff9a9d; font-weight: 650; }
+.s9-ban-result, .s9-game-time { color: var(--s9-muted); font-size: .81rem; }
+
+.s9-scores {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #181818;
+  border: 1px solid var(--s9-border);
+  border-radius: .5rem;
+  overflow: hidden;
+}
+
+.s9-score-team {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: .15rem;
+  padding: .38rem .24rem;
+  min-width: 0;
+  text-align: center;
+}
+
+.s9-score-team + .s9-score-team { border-left: 1px solid var(--s9-border); }
+.s9-score-team strong { font-size: .9rem; overflow-wrap: anywhere; }
+.s9-score-team b { font-size: 1.28rem; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.s9-winner { color: var(--s9-green); }
+.s9-side { color: #b5b5b5; font-size: .7rem; text-transform: uppercase; letter-spacing: .07em; }
+
+.s9-match-mvp {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .25rem .45rem;
+  font-size: .84rem;
+  color: #ffdb51;
+}
+
+.s9-match-mvp span {
+  font-size: .72rem;
+  font-weight: 750;
+  letter-spacing: .045em;
+}
+
+.s9-match-mvp img { width: 2.1rem; height: 2.1rem; object-fit: contain; }
+.s9-open-match { margin-top: auto; align-self: stretch; }
+
+.s9-match-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(61rem, calc(100% - 1.4rem));
+  max-width: none;
+  max-height: calc(100vh - 1.4rem);
+  max-height: calc(100dvh - 1.4rem);
+  margin: auto;
+  padding: 0;
+  background: #1b1b1b;
+  color: #f0f0f0;
+  border: 1px solid #525252;
+  border-radius: .85rem;
+  box-shadow: 0 14px 56px rgb(0 0 0 / .6);
+  overscroll-behavior: contain;
+}
+
+.s9-match-dialog::backdrop { background: rgb(0 0 0 / .7); }
+body:has(.s9-match-dialog[open]) { overflow: hidden; }
+
+.s9-dialog-header {
+  display: flex;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem;
+  padding: .75rem 1rem;
+  background: #272727;
+  border-bottom: 1px solid var(--s9-border);
+}
+
+.s9-dialog-header h2 { font-size: clamp(1.05rem, 3vw, 1.35rem); }
+.s9-dialog-header p { font-size: .81rem; color: var(--s9-muted); margin-top: .14rem; }
+.s9-dialog-header .s9-button { flex-shrink: 0; }
+.s9-dialog-body { padding: 1rem; }
+
+.s9-dialog-hero {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  overflow: hidden;
+  background: #232323;
+  border: 1px solid var(--s9-border);
+  border-radius: .65rem;
+}
+
+.s9-dialog-hero .s9-venue-art { aspect-ratio: 16 / 8; height: 100%; max-height: 15rem; }
+.s9-dialog-scoreboard { display: grid; align-content: center; gap: .55rem; padding: .85rem; }
+.s9-dialog-scoreboard h3 { margin: 0; font-size: 1.05rem; }
+.s9-dialog-scoreboard .s9-score-team { padding: .65rem .28rem; }
+.s9-dialog-scoreboard .s9-score-team b { font-size: 1.65rem; }
+
+.s9-dialog-body .s9-match-mvp {
+  padding: .45rem .65rem;
+  margin-top: .75rem;
+  border: 1px solid #5d4e23;
+  border-radius: .5rem;
+  background: #302719;
+}
+
+.s9-dialog-body h3 { margin-top: .9rem; margin-bottom: .4rem; font-size: 1rem; }
+.s9-dialog-body .s9-dialog-scoreboard h3 { margin: 0; }
+.s9-dialog-body .league-table-scroll { border: 1px solid var(--s9-border); border-radius: .45rem; }
+.verified-league .s9-dialog-body .standings-table { margin: 0; font-size: .86rem; font-variant-numeric: tabular-nums; }
+.verified-league .s9-dialog-body .standings-table :is(td, th) { padding: .55rem .65rem; }
+.verified-league .s9-dialog-body .standings-table thead th { color: var(--s9-blue); background: #303030; }
+.verified-league .s9-dialog-body .standings-table tbody th { color: #eef5ff; }
+
+@media (max-width: 36rem) {
+  .s9-season .s9-nav .tab { padding-inline: .62rem; }
+  .s9-season .s9-button, .s9-season .s9-filter select, .s9-dialog-header .s9-button { min-height: 44px; }
+  .s9-season .s9-standings .standings-table :is(th, td):first-child,
+  .s9-dialog-body .standings-table :is(th, td):first-child {
+    position: sticky;
+    left: 0;
+    background: #242424;
+    box-shadow: 2px 0 2px #0004;
+  }
+  .s9-match-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+  .s9-match-content { padding: .5rem; }
+  .s9-score-team strong { font-size: .8rem; }
+  .s9-dialog-hero { grid-template-columns: 1fr; }
+  .s9-dialog-hero .s9-venue-art { max-height: 8.5rem; }
+  .s9-dialog-body, .s9-dialog-header { padding: .65rem; }
+  .s9-dialog-header .s9-button { font-size: .85rem; padding-inline: .5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s9-season *, .s9-season *::before, .s9-season *::after { animation: none; transition: none; }
+}

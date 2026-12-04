@@ -1,8 +1,11 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Team Login</title>
   <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/manager-mobile.css">
 </head>
 <body>
     <div id="loadingOverlay" class="loading-overlay">
@@ -17,7 +20,6 @@
       <li><a href="characters.html">🧢 Character Cast & Stats</a></li>
       <li><a href="season.html">📅 Current Season</a></li>
       <li><a href="h2h.html">⚔️ Rivalry Central</a></li>
-      <a href="simulator.html" class="nav-link">🏆 Playoff Simulator</a>
       <li><a href="mock-draft.html">🧪 Mock Draft</a></li>
       <li><a href="stat-adjuster.html">🛠️ Stat Adjuster</a></li>
 
@@ -32,26 +34,31 @@
   </div>
 </nav>
 
-<div class="login-panel">
+<main class="login-panel">
 
   <h1 class="manager-title">🔐 Team Login</h1>
 
-  <input id="team" placeholder="Team Name">
+  <form id="team-login-form">
+  <label for="team">Team name</label>
+  <input id="team" autocomplete="username" autocapitalize="none" required>
 
+  <label for="password">Password</label>
   <input
     id="password"
     type="password"
-    placeholder="Password">
+    autocomplete="current-password"
+    required>
 
   <button
-    id="loginBtn"
+    type="submit"
     class="manager-btn">
     Login
   </button>
+  </form>
 
-  <p id="status"></p>
+  <p id="status" role="status"></p>
 
-</div>
+</main>
 
 <script>
 
@@ -68,7 +75,8 @@ const API_URL = "https://script.google.com/macros/s/AKfycbwxxW_eftpf-06flTZfkR8q
 
 window.addEventListener("load", hideLoader);
 
-document.getElementById("loginBtn").addEventListener("click", async () => {
+document.getElementById("team-login-form").addEventListener("submit", async event => {
+  event.preventDefault();
   showLoader();
 
   try {

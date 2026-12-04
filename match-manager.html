@@ -1,8 +1,11 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Match Manager</title>
   <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/manager-mobile.css">
 </head>
 <body>
     <div id="loadingOverlay" class="loading-overlay">
@@ -16,7 +19,6 @@
       <li><a href="characters.html">🧢 Character Cast & Stats</a></li>
       <li><a href="season.html">📅 Current Season</a></li>
       <li><a href="h2h.html">⚔️ Rivalry Central</a></li>
-      <a href="simulator.html" class="nav-link">🏆 Playoff Simulator</a>
       <li><a href="mock-draft.html">🧪 Mock Draft</a></li>
       <li><a href="stat-adjuster.html">🛠️ Stat Adjuster</a></li>
 
@@ -41,6 +43,7 @@
 <h2>Your Roster</h2>
 <div id="rosterGrid" class="character-grid"></div>
 
+<div class="lineup-actions">
 <button
   id="clearLineupBtn"
   class="manager-btn danger">
@@ -52,8 +55,10 @@
   class="manager-btn secondary">
   Reuse Last Week Selections
 </button>
+</div>
 
 <h2>Lineup Builder</h2>
+<div id="mobile-lineup" class="mobile-lineup" aria-label="Fielding positions"></div>
 <div class="lineup-field">
   <div class="position-slot pitcher" data-position="P"><strong class="slot-label">(P)</strong></div>
   <div class="position-slot catcher" data-position="C"><strong class="slot-label">(C)</strong></div>
@@ -83,31 +88,31 @@
 
 <br><br>
 
-<label>Star Player</label><br>
+<label for="starPlayer">Star Player</label>
 <input id="starPlayer" placeholder="Player name">
 
 <br><br>
 
-<label>Stat Adjust</label><br>
+<label for="statAdjust">Stat Adjust</label>
 <input id="statAdjust" placeholder="e.g. Contact +1">
 
 <br><br>
 
-<label>Class Change</label>
+<label for="statClass">Class Change</label>
 <input
   id="statClass"
   placeholder="e.g. Baby Mario -> Power">
 
 <br><br>
 
-<label>Trajectory Change</label>
+<label for="trajectory">Trajectory Change</label>
 <input
   id="trajectory"
   placeholder="e.g. Mario -> Fly Ball">
 
 <div id="homeFields" style="display:none;">
 
-<label>Home Pick 1</label><br>
+<label for="homePick1">Home Pick 1</label>
 <select id="homePick1">
   <option value="">-- Select Pick 1 --</option>
   <option value="Bowser Castle (Night)">Bowser Castle (Night)</option>
@@ -128,7 +133,7 @@
 
 <br><br>
 
-<label>Home Pick 2</label><br>
+<label for="homePick2">Home Pick 2</label>
 <select id="homePick2">
   <option value="">-- Select Pick 1 --</option>
   <option value="Bowser Castle (Night)">Bowser Castle (Night)</option>
@@ -149,7 +154,7 @@
 
 <br><br>
 
-<label>Home Preferred Pick</label><br>
+<label for="homePreferred">Home Preferred Pick</label>
 <select id="homePreferred">
   <option value="">-- Select Pick 1 --</option>
   <option value="Bowser Castle (Night)">Bowser Castle (Night)</option>
@@ -174,7 +179,7 @@
 
 <div id="awayFields" style="display:none;">
 
-<label>Away Stadium Ban</label><br>
+<label for="awayBan">Away Stadium Ban</label>
 <select id="awayBan">
   <option value="">-- Select Ban --</option>
   <option value="Bowser Castle / Bowser Jr. Playroom">Bowser Castle / Bowser Jr. Playroom</option>
@@ -195,7 +200,7 @@
   class="manager-btn">
   Submit Match
 </button>
-<p id="status" class="submission-status"></p>
+<p id="status" class="submission-status" role="status"></p>
 </div>
 </main>
 <script>
@@ -282,6 +287,7 @@ async function loadMatch() {
   renderRosterCards();
   setupDiamondSlots();
   restoreExistingLineup();
+  renderMobileLineup();
   checkSubmissionStatus(isHome, isAway);
 }
 
@@ -444,6 +450,40 @@ function setupDiamondSlots() {
   });
 }
 
+function renderMobileLineup() {
+  const container = document.getElementById("mobile-lineup");
+  const focusedId = container.contains(document.activeElement) ? document.activeElement.id : null;
+  const slots = [...document.querySelectorAll(".position-slot")];
+  const players = [...document.querySelectorAll(".draggable-player-card")]
+    .map(card => card.dataset.player).sort((a, b) => a.localeCompare(b));
+  const positions = new Map(slots.filter(slot => slot.dataset.player)
+    .map(slot => [slot.dataset.player, slot.dataset.position]));
+  const labels = { P: "Pitcher", C: "Catcher", "1B": "First base", "2B": "Second base",
+    "3B": "Third base", SS: "Shortstop", LF: "Left field", CF: "Center field", RF: "Right field" };
+  container.replaceChildren(...slots.map(slot => {
+    const position = slot.dataset.position;
+    const field = document.createElement("label");
+    field.textContent = labels[position];
+    const select = document.createElement("select");
+    select.id = `lineup-position-${position}`;
+    select.append(new Option("Choose player", ""));
+    for (const player of players) {
+      const currentPosition = positions.get(player);
+      select.append(new Option(currentPosition && currentPosition !== position
+        ? `${player} (from ${currentPosition})`
+        : player, player));
+    }
+    select.value = slot.dataset.player || "";
+    select.addEventListener("change", () => {
+      if (select.value) movePlayerToSlot(select.value, slot);
+      else if (slot.dataset.player) movePlayerBackToRoster(slot.dataset.player);
+    });
+    field.append(select);
+    return field;
+  }));
+  if (focusedId) document.getElementById(focusedId)?.focus({ preventScroll: true });
+}
+
 function movePlayerToSlot(player, slot) {
   const draggedCard = document.querySelector(
     `.draggable-player-card[data-player="${CSS.escape(player)}"]`
@@ -586,6 +626,7 @@ function updateLineupTextarea(syncPitching = true) {
   });
 
   document.getElementById("lineup").value = lines.join("\n");
+  renderMobileLineup();
 }
 
 function renderBattingOrderList() {
@@ -604,6 +645,8 @@ function renderBattingOrderList() {
     `;
 
     const buttons = row.querySelectorAll("button");
+    buttons[0].setAttribute("aria-label", `Move ${player} up in batting order`);
+    buttons[1].setAttribute("aria-label", `Move ${player} down in batting order`);
 
     buttons[0].addEventListener("click", () => {
       moveBattingOrder(index, -1);
@@ -635,6 +678,8 @@ function renderPitchingOrderList() {
     `;
 
     const buttons = row.querySelectorAll("button");
+    buttons[0].setAttribute("aria-label", `Move ${player} up in pitching order`);
+    buttons[1].setAttribute("aria-label", `Move ${player} down in pitching order`);
 
     buttons[0].addEventListener("click", () => {
       movePitchingOrder(index, -1);
@@ -717,6 +762,7 @@ document.getElementById("clearLineupBtn").addEventListener("click", () => {
   pitchingOrder = [];
   document.getElementById("pitchingOrder").value = "";
   renderPitchingOrderList();
+  renderMobileLineup();
 });
 
 document.getElementById("reuseLastWeekBtn").addEventListener("click", () => {

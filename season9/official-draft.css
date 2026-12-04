@@ -1,0 +1,86 @@
+.official-draft {
+  width: 100%;
+  padding: 0;
+  font-family: "Open Sans", Arial, sans-serif;
+}
+
+.official-draft .mock-intro h1 {
+  font-family: Montserrat, "Open Sans", Arial, sans-serif;
+  font-size: clamp(2rem, 5vw, 4rem);
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: -.055em;
+}
+
+.official-draft .mock-clock h3 {
+  margin-bottom: .24rem;
+  font-size: clamp(1.2rem, 3vw, 1.65rem);
+  overflow-wrap: anywhere;
+}
+
+.official-draft .mock-board-header h3,
+.official-draft .mock-section-header h3 {
+  font-size: 1.22rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.official-draft .mock-board-header h3 { margin-bottom: .2rem; }
+.official-draft .mock-roster,
+.official-draft .mock-chem-group ul { margin: 0; padding: 0; }
+.official-draft .mock-miis ol { margin: .7rem 0 0; padding: 0; }
+.official-draft .mock-chem-group img { flex: none; }
+.official-draft .mock-player-art > .player-face {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  font-size: 1.7rem;
+}
+.official-draft .mock-player-art img { object-fit: contain; background: transparent; }
+.official-draft .mock-player-caption > span:first-child { min-width: 0; }
+.official-draft .mock-player-caption small { display: block; margin-top: .2rem; color: var(--mock-gold); font-size: .65rem; }
+.official-draft .mock-roster-player .player-face, .official-draft .mock-miis .player-face {
+  display: grid;
+  flex: none;
+  width: 1.9rem;
+  height: 1.9rem;
+}
+.official-draft .mock-chem-group .player-face {
+  display: grid;
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  font-size: .65rem;
+}
+.official-draft .mock-chem-group .player-face img,
+.official-draft .mock-roster-player .player-face img,
+.official-draft .mock-miis .player-face img { width: 100%; height: 100%; }
+.official-stage-action { margin-top: .7rem; }
+.official-draft #team-fields { margin: 0; padding: 0; border: 0; }
+.official-draft #team-config { gap: .55rem; }
+.official-draft #team-config .team-config-row { grid-template-columns: minmax(0, 1fr) 6rem; }
+.official-draft #team-config input { width: 100%; font-size: max(1rem, 16px); }
+.official-mii-board { margin-bottom: 1rem; }
+.official-mii-board .mock-columns { grid-template-columns: minmax(0, 1fr) minmax(min-content, 31%); }
+.official-mii-board #mii-note { margin-block: .35rem .65rem; }
+.official-mii-queue li {
+  min-width: 0;
+  padding: .4rem;
+  border: 1px solid var(--mock-border);
+  border-radius: .5rem;
+  background: var(--mock-raised);
+}
+.official-mii-queue li[aria-current="step"] { border-color: var(--mock-gold); background: #3a341f; }
+.official-mii-queue li > div { min-width: 0; overflow-wrap: anywhere; }
+.official-mii-queue li strong + span { margin-top: .12rem; }
+
+@media (max-width: 700px), (any-pointer: coarse) {
+  .official-draft .mock-filters :is(input, select) { min-height: 44px; font-size: max(1rem, 16px); }
+}
+
+@media (max-width: 700px) {
+  .official-mii-board .mock-columns { grid-template-columns: minmax(0, 1fr); }
+  .official-draft #team-config .team-config-row { gap: .45rem; }
+}

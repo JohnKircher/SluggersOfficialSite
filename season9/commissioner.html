@@ -6,6 +6,11 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Season 9 commissioner · Super Sluggers League</title>
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="/styles/mock-draft.css">
+  <link rel="stylesheet" href="./official-draft.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&amp;family=Open+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
   <script type="module" src="./commissioner.mjs"></script>
 </head>
 <body>
@@ -23,7 +28,7 @@
     </nav>
   </header>
   <main class="wrap main" id="main">
-    <header class="page-heading">
+    <header id="commissioner-heading" class="page-heading">
       <div><h1>Season 9 commissioner</h1><p id="season-progress">Loading the commissioner workspace…</p></div>
     </header>
     <nav class="view-nav" aria-label="Commissioner workspace" hidden>
@@ -35,48 +40,95 @@
     <p id="request-error" class="notice error" role="alert" hidden></p>
     <p id="request-message" class="notice" role="status" hidden></p>
 
-    <section id="view-draft" class="view" aria-label="Draft" hidden>
-      <section class="panel" id="draft-setup">
-        <div class="panel-heading">
-          <div><h2>Draft setup</h2><p id="draft-instructions">Enter each team’s name, division, and draft position.</p></div>
+    <section id="view-draft" class="view mock-draft official-draft" aria-labelledby="official-draft-title" hidden>
+      <header class="mock-hero">
+        <div class="mock-intro"><h1 id="official-draft-title">Season 9 Draft</h1><p>Eight teams, nine picks each, in snake order.</p></div>
+        <div class="mock-actions">
+          <button id="undo-pick" type="button" disabled>Undo last pick</button>
+          <button id="open-draft-setup" type="button" class="mock-accent">Draft setup</button>
         </div>
+      </header>
+      <section class="mock-panel mock-overview" aria-labelledby="draft-turn">
+        <div class="mock-overview-header">
+          <div class="mock-clock">
+            <p id="draft-round" class="mock-label"></p>
+            <h3 id="draft-turn" tabindex="-1"></h3>
+            <p id="draft-next" class="mock-muted"></p>
+          </div>
+          <div class="mock-progress">
+            <label for="draft-progress" id="draft-progress-text"></label>
+            <progress id="draft-progress" max="72" value="0"></progress>
+          </div>
+        </div>
+        <div id="draft-teams" class="mock-teams" role="group" aria-label="Draft order and team rosters"></div>
+      </section>
+      <div class="mock-columns">
+        <section class="mock-panel mock-board" aria-labelledby="official-board-title">
+          <div class="mock-board-header">
+            <div><h3 id="official-board-title">Draft Board</h3><p id="draft-available" class="mock-muted" role="status"></p></div>
+            <div class="mock-filters" id="pick-controls">
+              <label>Find a player <input id="catalog-search" type="search" placeholder="Search by name" autocomplete="off"></label>
+              <label>Chemistry
+                <select id="catalog-chemistry">
+                  <option value="all">All players</option>
+                  <option value="good">Good chemistry</option>
+                  <option value="bad">Hate links</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <p id="draft-note" class="mock-board-note"></p>
+          <div id="catalog" class="mock-players"></div>
+          <p id="mii-next-link" class="mock-actions official-stage-action" hidden><a class="button" href="#setup">Continue to Miis and divisions</a></p>
+        </section>
+        <aside class="mock-side" aria-label="Rosters and Mii picks">
+          <section class="mock-panel mock-roster-panel" aria-labelledby="draft-roster-title">
+            <div class="mock-section-header"><h3 id="draft-roster-title">Team Roster</h3><span id="draft-roster-count" class="mock-count"></span></div>
+            <ol id="draft-roster" class="mock-roster"></ol>
+          </section>
+          <details class="mock-panel mock-miis">
+            <summary>Mii Pick Order <span id="draft-mii-count" class="mock-count"></span></summary>
+            <p id="draft-mii-empty" class="mock-muted">No Mii slots picked yet.</p>
+            <ol id="draft-miis"></ol>
+          </details>
+        </aside>
+      </div>
+      <dialog id="draft-setup" class="mock-dialog" aria-labelledby="draft-setup-title">
         <form id="configure-form">
+          <h3 id="draft-setup-title">Draft setup</h3>
+          <p>Enter each team’s name and its position in the snake draft.</p>
+          <p id="draft-setup-error" class="mock-warning" role="alert" hidden></p>
           <fieldset id="team-fields" disabled>
             <legend class="sr-only">Draft teams</legend>
             <div id="team-config" class="team-config"></div>
-            <button class="primary" type="submit">Save draft order</button>
           </fieldset>
+          <div class="mock-dialog-actions"><button id="close-draft-setup" type="button">Cancel</button><button type="submit" class="mock-accent">Save draft order</button></div>
         </form>
-      </section>
-      <div class="draft-board">
-        <section class="panel pick-panel" id="player-panel" aria-labelledby="pick-title">
-          <div class="panel-heading"><div><h2 id="pick-title">Make a pick</h2><p id="draft-turn"></p></div><button class="secondary" id="undo-pick" type="button" disabled>Undo last pick</button></div>
-          <div id="pick-controls" class="pick-controls" hidden>
-            <label for="catalog-search">Find an available player</label>
-            <input id="catalog-search" type="search" placeholder="Player name">
-            <div id="catalog" class="catalog" aria-label="Available players"></div>
-          </div>
-          <div id="recent-picks" class="recent-picks"></div>
-        </section>
-        <section class="panel" aria-labelledby="rosters-title">
-          <div class="panel-heading"><div><h2 id="rosters-title">Team rosters</h2><p id="roster-progress"></p></div></div>
-          <div id="rosters" class="roster-grid"></div>
-        </section>
-      </div>
+      </dialog>
     </section>
 
-    <section id="view-setup" class="view" aria-label="Miis and divisions" hidden>
+    <section id="view-setup" class="view mock-draft official-draft" aria-label="Miis and divisions" hidden>
       <p id="setup-waiting" class="empty-state" hidden>Finish the draft before assigning Miis and creating the schedule.</p>
-      <section class="panel" id="mii-panel" aria-labelledby="mii-heading" hidden>
-        <div class="panel-heading">
-          <div><h2 id="mii-heading">Mii assignments</h2><p>Choose the File 1 avatar with the requested color and gender for each drafted Mii.</p></div>
-          <button id="reload-miis" type="button" class="secondary" hidden>Refresh File 1 Miis</button>
+      <section class="mock-panel official-mii-board" id="mii-panel" aria-labelledby="mii-heading" hidden>
+        <div class="mock-board-header">
+          <div><h2 id="mii-heading">Mii Avatar Draft</h2><p class="mock-muted">Take turns choosing verified File 1 avatars for the color and gender slots picked in the character draft.</p></div>
+          <div class="mock-actions">
+            <button id="undo-mii" type="button" disabled>Undo last avatar</button>
+            <button id="reload-miis" type="button">Refresh File 1 Miis</button>
+          </div>
         </div>
-        <form id="mii-form">
-          <div id="mii-list" class="setup-grid"></div>
-          <p id="mii-progress" class="setup-progress" aria-live="polite"></p>
-          <button class="primary" id="save-miis" type="submit">Save Mii assignments</button>
-        </form>
+        <div class="mock-columns">
+          <div>
+            <p id="mii-progress" class="mock-label" role="status"></p>
+            <h3 id="mii-turn" tabindex="-1"></h3>
+            <p id="mii-note" class="mock-board-note"></p>
+            <div id="mii-candidates" class="mock-players" aria-label="Available File 1 avatars"></div>
+          </div>
+          <aside class="mock-panel mock-miis" aria-labelledby="mii-queue-title">
+            <div class="mock-section-header"><h3 id="mii-queue-title">Mii Pick Order</h3><span id="mii-queue-count" class="mock-count"></span></div>
+            <ol id="mii-list" class="official-mii-queue"></ol>
+          </aside>
+        </div>
       </section>
       <section class="panel" id="division-panel" aria-labelledby="division-heading" hidden>
         <div class="panel-heading"><div><h2 id="division-heading">East and West divisions</h2><p>Choose four teams for each division. The schedule uses the Season 8 match-night order.</p></div></div>

@@ -1,6 +1,6 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { resolveStadium } from '../../scripts/season9-rules.mjs';
-import { applyAction, newSeason, refreshMiiInventory } from './season9-model.mjs';
+import { applyAction, migrateMiiDraft, miiDraftQueue, MiiDraftMigrationError, newSeason, refreshMiiInventory } from './season9-model.mjs';
 
 const SEASON_ID = 'season-9';
 const STATE_KEY = SEASON_ID;
@@ -9,7 +9,7 @@ const SESSION_MS = 7 * 24 * 60 * 60 * 1000;
 const INVITE_MS = 7 * 24 * 60 * 60 * 1000;
 const JSON_LIMIT = 65_536;
 const SIDES = ['home', 'away'];
-const COMMISSIONER_ACTIONS = new Set(['configure', 'pick', 'undo', 'assign-miis', 'finalize-setup', 'reschedule', 'move']);
+const COMMISSIONER_ACTIONS = new Set(['configure', 'pick', 'undo', 'choose-mii', 'undo-mii', 'finalize-setup', 'reschedule', 'move']);
 
 class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -74,7 +74,11 @@ async function readRecord(store) {
   if (!row.etag || row.data?.version !== 1 || row.data.season?.id !== SEASON_ID) {
     throw new Error('Season state has an incompatible revision.');
   }
-  return row;
+  try { return { ...row, data: { ...row.data, season: migrateMiiDraft(row.data.season) } }; }
+  catch (error) {
+    if (error instanceof MiiDraftMigrationError) throw new HttpError(409, error.message);
+    throw error;
+  }
 }
 
 async function update(store, operation, { retries = 4 } = {}) {
@@ -140,6 +144,7 @@ function workspaceView(state, identity) {
       : waiting ? { phase: 'queued', matchId: waiting.id, message: 'Waiting for the Windows match runner.' } : null;
     return {
       ...state, ...official, runner,
+      setup: { ...state.setup, miiQueue: miiDraftQueue(state) },
       fixtures: state.fixtures.map(({ claimId, previousClaimIds, ...match }) => ({ ...match, ...readiness({ ...match, claimId }) })),
     };
   }
@@ -170,13 +175,18 @@ function lockedFixture(state, match) {
     throw new HttpError(409, 'Neither home stadium choice is legal. Review the match cards before launch.');
   }
   const slots = new Map(state.setup.miiSlots.map(slot => [slot.avatarId, slot]));
+  const draftSlots = new Map(state.catalog.filter(player => player.mii).map(player => [player.id, player]));
   const teams = SIDES.map(side => {
     const club = state.clubs.find(entry => entry.id === match[`${side}Id`]);
     if (!club) throw new HttpError(409, 'Both drafted teams are required.');
     if (club.roster.some(player => {
       if (!player.mii) return false;
       const avatar = slots.get(player.miiAvatar?.avatarId);
-      return !avatar || avatar.engineName !== player.engineName || avatar.pickerName !== player.miiAvatar?.pickerName;
+      const draftSlot = draftSlots.get(player.draftSlotId);
+      if (!avatar || !draftSlot || state.setup.miiAssignments[draftSlot.id] !== player.id ||
+        avatar.avatarId !== player.id || avatar.name !== player.name || draftSlot.engineName !== player.engineName) return true;
+      return ['avatarId', 'name', 'pickerName', 'index', 'engineName', 'color', 'gender']
+        .some(field => avatar[field] !== player.miiAvatar[field]);
     })) {
       throw new HttpError(409, 'A File 1 avatar changed after Mii assignment. Review the assignments before launch.');
     }
@@ -247,7 +257,7 @@ function runnerQueue(state) {
 function operateRunner(state, action, form, now, verifiedResults) {
   if (action === 'miis') {
     const inventory = form.inventory ?? form.miiInventory;
-    if (!Array.isArray(inventory) || inventory.length > 50) throw new HttpError(422, 'Send the File 1 Mii inventory.');
+    if (!Array.isArray(inventory) || inventory.length > 100) throw new HttpError(422, 'Send the File 1 Mii inventory.');
     let next;
     try { next = refreshMiiInventory(state, inventory); } catch (error) { throw new HttpError(422, error.message); }
     state.setup = { ...next.setup, inventoryUpdatedAt: new Date(now).toISOString() };
@@ -294,10 +304,14 @@ function operateRunner(state, action, form, now, verifiedResults) {
 function spectatorView(state, results, baseline) {
   const source = results ?? baseline;
   const players = new Map(state.catalog.map(player => [player.id, player.name]));
+  const avatars = new Map(state.setup.finalized ? state.clubs.flatMap(club => club.roster)
+    .filter(player => player.draftSlotId).map(player => [player.draftSlotId, player]) : []);
   const matches = (source.matches ?? []).map(({ attemptId, ...match }) => match);
   const finished = new Map(matches.map(match => [match.matchId, match]));
   const clubs = state.clubs.map(({ id, name, division, roster }) => ({
-    id, name, division, roster: roster.map(({ id: playerId, name: playerName, captain }) => ({ id: playerId, name: playerName, captain })),
+    id, name, division, roster: roster.map(({ id: playerId, name: playerName, captain, draftSlotId, draftSlotName }) => ({
+      id: playerId, name: playerName, captain, ...(draftSlotId ? { draftSlotId, draftSlotName } : {}),
+    })),
   }));
   const standings = new Map((source.standings ?? []).map(row => [row.id, row]));
   return {
@@ -311,7 +325,11 @@ function spectatorView(state, results, baseline) {
     }),
     draft: {
       complete: state.draft.complete, currentClubId: state.draft.currentClubId, order: state.draft.order,
-      picks: state.draft.picks.map(({ clubId, playerId }) => ({ clubId, playerId, playerName: players.get(playerId) })),
+      picks: state.draft.picks.map(({ clubId, playerId }) => {
+        const avatar = avatars.get(playerId);
+        return { clubId, playerId, playerName: players.get(playerId),
+          ...(avatar ? { avatarId: avatar.id, avatarName: avatar.name } : {}) };
+      }),
     },
     standings: (state.setup.finalized ? clubs : []).map(({ id, name, division }) => ({
       id, name, division, wins: 0, losses: 0, runsFor: 0, runsAgainst: 0, runDiff: 0,

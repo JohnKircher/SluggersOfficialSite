@@ -8,8 +8,9 @@ export default async function season9Workspace(request, context) {
   const deploy = context?.deploy;
   const production = deploy?.context === 'production' && deploy.published === true;
   const preview = ['deploy-preview', 'branch-deploy'].includes(deploy?.context) && deploy.published !== true;
-  const activeSeason = production ? process.env.SLUGGERS_ACTIVE_SEASON : process.env.SLUGGERS_PREVIEW_SEASON;
-  if ((!production && !preview) || activeSeason !== 'season-9') {
+  const enabled = production ? process.env.SLUGGERS_ACTIVE_SEASON === 'season-9'
+    : preview && /^[0-9a-f]{48}$/.test(process.env.SLUGGERS_PREVIEW_SEASON ?? '');
+  if (!enabled) {
     return Response.json({ ok: false, error: 'The Season 9 workspace is unavailable.' }, {
       status: 404, headers: { 'Cache-Control': 'no-store' },
     });

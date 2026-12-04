@@ -2,9 +2,11 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Characters | Super Sluggers League</title>
     <link rel="stylesheet" href="styles/main.css" />
+    <link rel="stylesheet" href="styles/league-results.css" />
+    <link rel="stylesheet" href="styles/character-cast.css" />
     <link rel="icon" type="image/jpg" href="favicon.jpg"/>
 </head>
 <body>
@@ -21,7 +23,6 @@
         <li><a href="characters.html" class="active">🧢 Character Cast & Stats</a></li>
         <li><a href="season.html">📅 Current Season</a></li>
         <li><a href="h2h.html">⚔️ Rivalry Central</a></li>
-        <a href="simulator.html" class="nav-link">🏆 Playoff Simulator</a>
         <li><a href="mock-draft.html">🧪 Mock Draft</a></li>
         <li><a href="stat-adjuster.html">🛠️ Stat Adjuster</a></li>
         <li id="managerNavItem" style="display:none;">
@@ -37,7 +38,65 @@
   
   
 
-  <section class="characters-section">
+  <main id="season-cast" class="season-cast" hidden>
+    <header class="cast-heading">
+      <div>
+        <h1>Character Cast &amp; Stats</h1>
+        <p id="cast-scope-note">Career totals from all recorded seasons.</p>
+      </div>
+    </header>
+    <div class="cast-toolbar">
+      <div class="cast-primary-filters">
+        <label class="cast-season-picker" for="cast-season">Season
+          <select id="cast-season">
+            <option value="all">All Seasons</option>
+            <option value="9">Season 9</option>
+            <option value="8">Season 8</option>
+            <option value="7">Season 7</option>
+            <option value="6">Season 6</option>
+            <option value="5">Season 5</option>
+            <option value="4">Season 4</option>
+            <option value="3">Season 3</option>
+            <option value="2">Season 2</option>
+            <option value="1">Season 1</option>
+          </select>
+        </label>
+        <label class="cast-search" for="cast-search">Find a player
+          <input type="search" id="cast-search" placeholder="Search by name" />
+        </label>
+        <div class="cast-discipline" role="group" aria-label="Stat category">
+          <button type="button" data-discipline="batting" aria-pressed="true">Batting</button>
+          <button type="button" data-discipline="pitching" aria-pressed="false">Pitching</button>
+        </div>
+      </div>
+      <div class="cast-secondary-filters">
+        <button class="cast-filter-toggle" id="cast-filter-toggle" type="button" aria-expanded="false" aria-controls="cast-stat-filters">Stat filters</button>
+        <div id="cast-stat-filters" class="cast-stat-filters"></div>
+        <div class="cast-filter-actions">
+          <label for="cast-class">Class
+            <select id="cast-class">
+              <option value="">All classes</option>
+              <option>Balanced</option><option>Power</option><option>Speed</option><option>Technique</option>
+            </select>
+          </label>
+          <label for="cast-sort">Sort by <select id="cast-sort"></select></label>
+          <button type="button" id="cast-reset">Reset filters</button>
+        </div>
+      </div>
+    </div>
+    <div class="cast-grid-heading">
+      <p id="cast-result-count" role="status" aria-live="polite"></p>
+      <p class="cast-award-legend"><span>⭐ Career MVP</span><span>👑 Championships</span><span>💎 Playoff MVP</span></p>
+    </div>
+    <details class="cast-compare" id="cast-compare">
+      <summary id="cast-compare-label">Compare visible player totals</summary>
+      <div id="cast-comparison" role="region" aria-labelledby="cast-compare-label" tabindex="0"></div>
+    </details>
+    <div class="character-grid cast-grid" id="cast-card-grid" aria-label="Character cards"></div>
+  </main>
+
+  <main id="verified-league" class="verified-league" hidden></main>
+  <section id="league-archive" class="characters-section">
     
 
     <div class="filter-container">
@@ -196,7 +255,10 @@
 
   
 </script>
+  <script src="/test-site-config.js"></script>
+  <script src="scripts/league-results.js"></script>
   <script src="scripts/app.js"></script>
+  <script type="module" src="scripts/character-cast.mjs"></script>
   <script src="scripts/auth-nav.js"></script>
 </body>
 </html>

@@ -1,0 +1,97 @@
+.verified-league[hidden],
+#league-archive[hidden] {
+  display: none;
+}
+
+.verified-league {
+  max-width: 1080px;
+  margin: 2rem auto;
+  padding: 0 1.25rem;
+}
+
+.verified-league > header,
+.league-table-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .75rem 1.5rem;
+}
+
+.verified-league > header a {
+  color: inherit;
+  text-underline-offset: .25em;
+}
+
+.verified-league section {
+  margin: 2rem 0;
+}
+
+.verified-league details {
+  padding: .75rem;
+  margin: .5rem 0;
+  border: 1px solid #667a97;
+  border-radius: .5rem;
+}
+
+.verified-league summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.verified-league summary small {
+  margin-left: 1em;
+  font-weight: 400;
+}
+
+.league-table-scroll {
+  overflow-x: auto;
+}
+
+.verified-league .standings-table {
+  margin: .5rem 0;
+  min-width: max-content;
+}
+
+.verified-league .standings-table :is(th, td):first-child {
+  text-align: left;
+}
+
+.verified-league .standings-table tbody th {
+  background: transparent;
+}
+
+.league-season-tabs {
+  margin: 1rem 0;
+  justify-content: flex-start;
+}
+
+.league-upcoming-game {
+  display: grid;
+  gap: .35rem;
+  border: 1px solid #667a97;
+  border-radius: .5rem;
+  padding: .75rem;
+  margin: .5rem 0;
+}
+
+.league-player-label {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+}
+
+.league-player-label img {
+  width: 1.6rem;
+  height: 1.6rem;
+  object-fit: contain;
+  border-radius: .2rem;
+}
+
+.league-stadium-image {
+  display: block;
+  width: min(100%, 24rem);
+  max-height: 12rem;
+  object-fit: cover;
+  border-radius: .45rem;
+  margin: .75rem 0;
+}

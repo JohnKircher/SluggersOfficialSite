@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Stat Adjuster • Super Sluggers League</title>
   <link rel="icon" type="image/jpg" href="favicon.jpg"/>
   <link rel="stylesheet" href="styles/main.css" />
@@ -12,7 +12,7 @@
   <style>
     /* light tab styling so it looks decent in the card */
     .tabbar { display:flex; gap:1rem; margin-bottom: .75rem; }
-    .tab_selection { cursor:pointer; font-weight:700; padding:.4rem .75rem; border-radius:10px; }
+    .tab_selection { cursor:pointer; min-height:44px; font:inherit; font-weight:700; color:inherit; background:#282828; border:1px solid #414141; padding:.4rem .75rem; border-radius:10px; }
     .tab_selection.selected { background:#1f1f1f; border:1px solid #333; box-shadow:0 4px 12px rgba(0,0,0,.25); }
     .tab { padding:.25rem; }
     .invisible { display:none; }
@@ -27,7 +27,6 @@
         <li><a href="characters.html">🧢 Character Cast & Stats</a></li>
         <li><a href="season.html">📅 Current Season</a></li>
         <li><a href="h2h.html">⚔️ Rivalry Central</a></li>
-        <a href="simulator.html" class="nav-link">🏆 Playoff Simulator</a>
         <li><a href="mock-draft.html">🧪 Mock Draft</a></li>
         <li><a href="stat-adjuster.html" class="active">🛠️ Stat Adjuster</a></li>
         <li id="managerNavItem" style="display:none;">
@@ -55,8 +54,8 @@
 
         <!-- 👇 Required by your existing scripts -->
         <div id="tab_menu" class="tabbar">
-          <p class="tab_selection selected">Players</p>
-          <p class="tab_selection">Chemistry</p>
+          <button type="button" class="tab_selection selected" aria-pressed="true" aria-controls="fields">Players</button>
+          <button type="button" class="tab_selection" aria-pressed="false" aria-controls="chemistry">Chemistry</button>
         </div>
 
         <div id="tabs">
@@ -76,7 +75,7 @@
       <section class="stat-card">
         <h2 class="card-title">Generated Gecko Code</h2>
         <p class="muted">This updates automatically as you change values.</p>
-        <textarea id="gecko-output" class="code-block" readonly></textarea>
+        <textarea id="gecko-output" class="code-block" aria-label="Generated Gecko code" readonly></textarea>
         <button id="copy-gecko" class="btn-primary">Copy Code</button>
       </section>
     </div>
@@ -269,17 +268,34 @@ function generateCode () {
   return out;
 }
 // copy button UX
-    document.getElementById('copy-gecko')?.addEventListener('click', () => {
+    document.getElementById('copy-gecko')?.addEventListener('click', async (event) => {
       const gecko = document.getElementById('gecko-output');
-      gecko.select();
-      document.execCommand('copy');
-      const btn = document.getElementById('copy-gecko');
-      const old = btn.textContent;
-      btn.textContent = 'Copied!';
-      setTimeout(() => (btn.textContent = old), 900);
+      const button = event.currentTarget;
+      if (!gecko.value) return;
+      let copied = false;
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(gecko.value);
+          copied = true;
+        }
+      } catch {
+        // Some browsers require an explicit text selection for copying.
+      }
+      if (!copied) {
+        gecko.focus();
+        gecko.setSelectionRange(0, gecko.value.length);
+        try {
+          copied = document.execCommand('copy');
+        } catch {
+          copied = false;
+        }
+      }
+      button.textContent = copied ? 'Copied!' : 'Copy selected code';
+      if (copied) setTimeout(() => { button.textContent = 'Copy Code'; }, 1500);
     });
 </script>
 
+<script src="/test-site-config.js"></script>
 <script src="scripts/auth-nav.js"></script>
 
 </body>

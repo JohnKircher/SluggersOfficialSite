@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Super Sluggers League</title>
     <link rel="icon" type="image/jpg" href="favicon.jpg"/>
     <link rel="stylesheet" href="styles/main.css">
@@ -18,7 +18,6 @@
             <li><a href="characters.html">🧢 Character Cast & Stats</a></li>
             <li><a href="season.html">📅 Current Season</a></li>
             <li><a href="h2h.html">⚔️ Rivalry Central</a></li>
-            <a href="simulator.html" class="nav-link">🏆 Playoff Simulator</a>
             <li><a href="mock-draft.html">🧪 Mock Draft</a></li>
             <li><a href="stat-adjuster.html">🛠️ Stat Adjuster</a></li>
             <li id="managerNavItem" style="display:none;">
@@ -37,7 +36,7 @@
         
 
         <div class="header-text">
-            <h1 class="title">SUPER SLUGGERS LEAGUE <span class="subtitle">Season 8</span></h1>
+            <h1 class="title">SUPER SLUGGERS LEAGUE <span class="subtitle" id="home-season-label">Season 8</span></h1>
             <h2 class="subtitle">League Created by John Kircher</h2>
             <div class="twitch-plug">
                 <a href="https://twitch.tv/kircher" target="_blank">
@@ -46,6 +45,7 @@
                 <span class="twitch-text">Live every Tuesday/Thursday @ 5pm EST</span>
               </div>
 
+              <p id="home-latest-final" hidden><a href="season.html" class="view-cast-button"></a></p>
               <a href="characters.html" class="view-cast-button">Character Cast & Statistics</a>
             
               <div class="champion-popout" aria-label="Current Sluggers Champion">
@@ -353,7 +353,10 @@
         </div>
     </section>
 
+    <script src="/test-site-config.js"></script>
     <script src="scripts/app.js"></script>
     <script src="scripts/auth-nav.js"></script>
+    <script src="scripts/league-results.js"></script>
+    <script src="scripts/league-home.js"></script>
 </body>
 </html>

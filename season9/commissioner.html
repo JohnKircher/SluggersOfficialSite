@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Season 9 commissioner · Super Sluggers League</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./commissioner.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="/season9/" aria-label="Super Sluggers League management"><img class="site-mark" alt="" hidden><span class="diamond" aria-hidden="true"><span></span></span><span>Super Sluggers <strong>League</strong></span></a>
+      <span class="env">Commissioner</span>
+    </div>
+    <nav class="wrap test-site-links" aria-label="League site" hidden>
+      <a href="/">Home</a>
+      <a href="/season.html">Current Season</a>
+      <a href="/characters.html">Character Cast &amp; Stats</a>
+      <a href="/season9/">League management</a>
+    </nav>
+  </header>
+  <main class="wrap main" id="main">
+    <header class="page-heading">
+      <div><h1>Season 9 commissioner</h1><p id="season-progress">Loading the commissioner workspace…</p></div>
+    </header>
+    <nav class="view-nav" aria-label="Commissioner workspace" hidden>
+      <a href="#draft" data-route="draft">Draft</a>
+      <a href="#setup" data-route="setup" hidden>Miis &amp; divisions</a>
+      <a href="#schedule" data-route="schedule">Schedule &amp; runner</a>
+      <a href="#results" data-route="results">Results &amp; stats</a>
+    </nav>
+    <p id="request-error" class="notice error" role="alert" hidden></p>
+    <p id="request-message" class="notice" role="status" hidden></p>
+
+    <section id="view-draft" class="view" aria-label="Draft" hidden>
+      <section class="panel" id="draft-setup">
+        <div class="panel-heading">
+          <div><h2>Draft setup</h2><p id="draft-instructions">Enter each team’s name, division, and draft position.</p></div>
+        </div>
+        <form id="configure-form">
+          <fieldset id="team-fields" disabled>
+            <legend class="sr-only">Draft teams</legend>
+            <div id="team-config" class="team-config"></div>
+            <button class="primary" type="submit">Save draft order</button>
+          </fieldset>
+        </form>
+      </section>
+      <div class="draft-board">
+        <section class="panel pick-panel" id="player-panel" aria-labelledby="pick-title">
+          <div class="panel-heading"><div><h2 id="pick-title">Make a pick</h2><p id="draft-turn"></p></div><button class="secondary" id="undo-pick" type="button" disabled>Undo last pick</button></div>
+          <div id="pick-controls" class="pick-controls" hidden>
+            <label for="catalog-search">Find an available player</label>
+            <input id="catalog-search" type="search" placeholder="Player name">
+            <div id="catalog" class="catalog" aria-label="Available players"></div>
+          </div>
+          <div id="recent-picks" class="recent-picks"></div>
+        </section>
+        <section class="panel" aria-labelledby="rosters-title">
+          <div class="panel-heading"><div><h2 id="rosters-title">Team rosters</h2><p id="roster-progress"></p></div></div>
+          <div id="rosters" class="roster-grid"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="view-setup" class="view" aria-label="Miis and divisions" hidden>
+      <p id="setup-waiting" class="empty-state" hidden>Finish the draft before assigning Miis and creating the schedule.</p>
+      <section class="panel" id="mii-panel" aria-labelledby="mii-heading" hidden>
+        <div class="panel-heading">
+          <div><h2 id="mii-heading">Mii assignments</h2><p>Choose the File 1 avatar with the requested color and gender for each drafted Mii.</p></div>
+          <button id="reload-miis" type="button" class="secondary" hidden>Refresh File 1 Miis</button>
+        </div>
+        <form id="mii-form">
+          <div id="mii-list" class="setup-grid"></div>
+          <p id="mii-progress" class="setup-progress" aria-live="polite"></p>
+          <button class="primary" id="save-miis" type="submit">Save Mii assignments</button>
+        </form>
+      </section>
+      <section class="panel" id="division-panel" aria-labelledby="division-heading" hidden>
+        <div class="panel-heading"><div><h2 id="division-heading">East and West divisions</h2><p>Choose four teams for each division. The schedule uses the Season 8 match-night order.</p></div></div>
+        <form id="division-form">
+          <div id="division-list" class="setup-grid division-grid"></div>
+          <p id="division-count" class="setup-progress" aria-live="polite"></p>
+          <button class="primary" id="finalize-setup" type="submit">Create season schedule</button>
+        </form>
+      </section>
+    </section>
+
+    <section id="view-schedule" class="view" aria-label="Schedule and runner" hidden>
+      <section class="panel" aria-labelledby="schedule-title">
+        <div class="panel-heading"><div><h2 id="schedule-title">Regular-season schedule</h2><p id="schedule-progress"></p></div></div>
+        <div id="weeks" class="week-tabs" aria-label="Show week"></div>
+        <div class="schedule-layout">
+          <div id="match-list" class="match-list"></div>
+          <div id="match-detail" class="match-detail" aria-label="Selected game"></div>
+        </div>
+      </section>
+      <section class="panel" id="manager-invites" aria-labelledby="invites-heading" hidden>
+        <div class="panel-heading"><div><h2 id="invites-heading">Manager sign-in codes</h2><p>Generate a private sign-in link for each manager. Generating a code replaces that team’s previous unused access code.</p></div>
+        </div>
+        <div id="invite-list" class="setup-grid"></div>
+      </section>
+      <section class="panel runner-panel" aria-labelledby="runner-title">
+        <div class="panel-heading"><div><h2 id="runner-title">Match runner</h2><p id="runner-match"></p></div></div>
+        <div id="runner-panel" class="runner"></div>
+      </section>
+    </section>
+
+    <section id="view-results" class="view" aria-label="Results and stats" hidden>
+      <div id="results"></div>
+      <section id="player-totals" class="panel" aria-labelledby="stats-title" hidden>
+        <div class="panel-heading"><div><h2 id="stats-title">Player totals</h2><p id="stats-note" hidden></p></div></div>
+        <div class="stat-filters">
+          <label>Scope
+            <select id="stats-scope"><option value="seasonStats">Season 9</option><option value="allTimeStats">Lifetime totals</option></select>
+          </label>
+          <label>Stats
+            <select id="stats-type"><option value="batting">Batting</option><option value="pitching">Pitching</option></select>
+          </label>
+          <label>Find a player <input id="stats-filter" type="search" placeholder="Player name"></label>
+        </div>
+        <div id="stats-table"></div>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

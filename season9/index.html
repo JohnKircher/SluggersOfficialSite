@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Season 9 league management · Super Sluggers League</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./account.mjs"></script>
+</head>
+<body>
+  <header class="masthead"><div class="wrap masthead-inner">
+    <span class="brand"><img class="site-mark" alt="" hidden><span>Super Sluggers <strong>League</strong></span></span><span class="env">Season 9</span>
+  </div>
+  <nav class="wrap test-site-links" aria-label="League site" hidden>
+    <a href="/">Home</a><a href="/season.html">Current Season</a><a href="/characters.html">Character Cast &amp; Stats</a>
+  </nav></header>
+  <main class="wrap main">
+    <header class="page-heading"><div><h1>Season 9 league management</h1><p>Sign in as the commissioner or as a team manager.</p></div></header>
+    <p id="workspace-error" class="notice error" role="alert" hidden></p>
+    <section class="panel" id="workspace-signin" hidden>
+      <h2>Sign in</h2>
+      <form class="practice-login">
+        <label for="workspace-code">Access code</label>
+        <input id="workspace-code" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+        <button class="primary" type="submit">Sign in</button>
+      </form>
+    </section>
+    <section class="panel" id="workspace-account" hidden>
+      <div class="panel-heading">
+        <div><h2 id="workspace-name"></h2><p id="workspace-role"></p></div>
+        <button id="workspace-signout" class="secondary" type="button">Sign out</button>
+      </div>
+      <section id="workspace-roster" class="manager-roster" hidden aria-label="Your roster"></section>
+      <div id="workspace-matches" class="match-list"></div>
+    </section>
+  </main>
+</body>
+</html>

@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Current Season | Super Sluggers League</title>
   <link rel="stylesheet" href="styles/main.css" />
+  <link rel="stylesheet" href="styles/league-results.css" />
+  <link rel="stylesheet" href="styles/season9-ui.css" />
   <link rel="icon" type="image/jpg" href="favicon.jpg" />
 
   <style>
@@ -42,7 +44,6 @@
         <li><a href="characters.html">🧢 Character Cast & Stats</a></li>
         <li><a href="season.html" class="active">📅 Current Season</a></li>
         <li><a href="h2h.html">⚔️ Rivalry Central</a></li>
-        <a href="simulator.html" class="nav-link">🏆 Playoff Simulator</a>
         <li><a href="mock-draft.html">🧪 Mock Draft</a></li>
         <li><a href="stat-adjuster.html">🛠️ Stat Adjuster</a></li>
         <li id="managerNavItem" style="display:none;">
@@ -58,6 +59,8 @@
   <button id="adminToggle" style="position:fixed;top:10px;right:10px;z-index:999;display:none;">Toggle Admin Mode</button>
   <div id="adminPanel" style="display:none;"></div>
 
+  <main id="verified-league" class="verified-league" hidden></main>
+  <div id="league-archive">
 
   <section class="characters-section">
     <div class="season-tabs-scroll">
@@ -107,6 +110,9 @@
   </section>
 
   <script src="scripts/rosters.js"></script>
+  <script src="/test-site-config.js"></script>
+  <script src="scripts/season9-ui.js"></script>
+  <script src="scripts/league-results.js"></script>
   <script src="scripts/app.js"></script>
   <script>
     function showLoader(text = "📅 Loading Season...") {
@@ -122,10 +128,11 @@
       showLoader("📅 Loading Season...");
 
       try {
+        if (await window.leagueResults?.show("season")) return;
         await loadMatchesFromAPI();
         await loadAllTimeCharacterStats();
         await loadPlayerStats();
-        showSubmissionPopup(window.matches);
+        if (!window.SLUGGERS_TEST_SITE) showSubmissionPopup(window.matches);
 
       
 
@@ -230,7 +237,7 @@
               ${match.mvp ? `<div class="match-mvp">MVP: ${match.mvp}</div>` : ''}
 
               <div class="match-stats-container">
-                <button class="toggle-stats-btn">📊 View Stats</button>
+                <button class="toggle-stats-btn">View Match Card</button>
                 <div class="team-stat-box" style="display: none;">
                   <div class="team-stat home">
                     <strong>${match.home}</strong><br><br>
@@ -307,7 +314,7 @@
             const statsBox = btn.nextElementSibling;
             const isVisible = statsBox.style.display === 'block';
             statsBox.style.display = isVisible ? 'none' : 'block';
-            btn.textContent = isVisible ? '📊 View Stats' : '📉 Hide Stats';
+            btn.textContent = isVisible ? 'View Match Card' : 'Hide Match Card';
           });
         });
       }
@@ -495,7 +502,7 @@
         ${match.mvp ? `<div class="match-mvp">MVP: ${match.mvp}</div>` : ''}
 
         <div class="match-stats-container">
-          <button class="toggle-stats-btn">📊 View Stats</button>
+          <button class="toggle-stats-btn">View Match Card</button>
           ${weekLabel ? `<div class="week-label">${weekLabel}</div>` : ''}
           <div class="team-stat-box" style="display: none;">
             <div class="team-stat home">
@@ -541,7 +548,7 @@
         const statsBox = btn.nextElementSibling.nextElementSibling || btn.nextElementSibling;
         const isVisible = statsBox.style.display === 'block';
         statsBox.style.display = isVisible ? 'none' : 'block';
-        btn.textContent = isVisible ? '📊 View Stats' : '📉 Hide Stats';
+        btn.textContent = isVisible ? 'View Match Card' : 'Hide Match Card';
       });
     });
   }
@@ -629,6 +636,7 @@
   <!-- Standings Content -->
   <div class="season-content" id="Standings">
     <h3>Season 8 Standings</h3>
+    <div class="legacy-table-scroll" role="region" aria-label="Season 8 standings table" tabindex="0">
     <table class="standings-table">
       <thead>
         <tr>
@@ -646,6 +654,7 @@
         <!-- Filled dynamically -->
       </tbody>
     </table>
+    </div>
   </div>
 
 
@@ -754,5 +763,6 @@
     </div>
   </div>
 
+  </div>
 </body>
 </html>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Match card · Super Sluggers League</title>
+  <link rel="stylesheet" href="./card.css">
+  <script type="module" src="./card.mjs"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell top-row">
+      <a class="brand" href="/"><img class="site-mark" alt="" hidden><span>Super Sluggers <strong>League</strong></span></a>
+      <span class="rehearsal">Season 9</span>
+    </div>
+    <nav class="shell test-site-links" aria-label="League site" hidden>
+      <a href="/">Home</a><a href="/season.html">Current Season</a><a href="/characters.html">Character Cast &amp; Stats</a><a href="/season9/">League management</a>
+    </nav>
+  </header>
+  <main class="shell">
+    <a class="schedule-link" href="/season9/">Back to schedule</a>
+    <header class="heading">
+      <div><h1 id="club-name">Match card</h1><p id="fixture-label">Loading scheduled game…</p></div>
+      <span id="card-status" class="pill" hidden></span>
+    </header>
+    <p id="load-error" class="message error" role="alert" hidden></p>
+    <form id="card" hidden>
+      <fieldset id="card-inputs" class="inputs" aria-label="Match card">
+        <div class="form-grid">
+          <div class="fieldings">
+            <section class="panel" aria-labelledby="fielding-heading">
+              <h2 id="fielding-heading">Fielding positions</h2>
+              <p id="fielding-hint" hidden>Choose a position to swap players.</p>
+              <div id="lineup" class="position-fields"></div>
+            </section>
+            <section class="panel" aria-labelledby="batting-heading">
+              <h2 id="batting-heading">Batting order</h2>
+              <p>A built-in captain leads off.</p>
+              <div id="batting-order" class="order-fields"></div>
+            </section>
+            <section class="panel" aria-labelledby="pitching-heading">
+              <h2 id="pitching-heading">Pitching order</h2>
+              <p id="starter-label"></p>
+              <div id="pitching-order" class="order-fields"></div>
+            </section>
+          </div>
+          <div class="adjustments">
+            <section class="panel" aria-labelledby="star-heading">
+              <h2 id="star-heading">Star player</h2>
+              <p>The Star boost applies before stat adjustments.</p>
+              <div id="star-field"></div>
+            </section>
+            <section class="panel" aria-labelledby="stats-heading">
+              <div class="panel-title">
+                <h2 id="stats-heading">Stat adjustments</h2>
+                <output id="points-left" class="pill" aria-live="polite"></output>
+              </div>
+              <p>Spend up to 30 points. One point adds 3 to contact size and 1 to other stats.</p>
+              <div id="stat-rows" class="edit-list"></div>
+              <button id="add-stat" class="secondary" type="button">Add stat adjustment</button>
+            </section>
+            <section class="panel" aria-labelledby="changes-heading">
+              <h2 id="changes-heading">Class and trajectory</h2>
+              <p>Choose up to two changes in total.</p>
+              <div id="change-rows" class="edit-list"></div>
+              <button id="add-change" class="secondary" type="button">Add change</button>
+            </section>
+            <section class="panel" aria-labelledby="stadium-heading">
+              <h2 id="stadium-heading">Stadium</h2>
+              <p id="stadium-label"></p>
+              <div id="stadium-fields" class="stadium-fields"></div>
+            </section>
+          </div>
+        </div>
+      </fieldset>
+      <div class="submit-row">
+        <div id="save-status" class="message" role="status" aria-live="polite"></div>
+        <button id="save-card" type="submit">Submit match card</button>
+      </div>
+    </form>
+  </main>
+</body>
+</html>

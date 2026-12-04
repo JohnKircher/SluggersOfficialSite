@@ -1,0 +1,77 @@
+.portrait-picker-trigger,
+.portrait-picker-option {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: max(44px, 2.75rem);
+  align-items: center;
+  gap: .55rem;
+  text-align: left;
+  color: #edf1f9;
+  background: #101b30;
+  border: 1px solid #405171;
+  border-radius: .55rem;
+  padding: .35rem .6rem;
+  font: inherit;
+  font-weight: 600;
+  touch-action: manipulation;
+}
+
+.portrait-picker-trigger::after {
+  content: "";
+  flex: 0 0 .42rem;
+  block-size: .42rem;
+  margin-inline: auto .12rem;
+  border: solid #bdc9df;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-.12rem) rotate(45deg);
+}
+
+.portrait-picker-trigger:hover:enabled,
+.portrait-picker-trigger[aria-expanded="true"] {
+  border-color: #ffda69;
+  background: #1b2842;
+}
+
+.portrait-picker-trigger .player-face,
+.portrait-picker-option .player-face {
+  flex: 0 0 1.85rem;
+  width: 1.85rem;
+  height: 1.85rem;
+  aspect-ratio: 1;
+}
+
+.portrait-picker-name { min-width: 0; }
+.portrait-picker-trigger .portrait-picker-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+.portrait-picker-list {
+  position: fixed;
+  z-index: 30;
+  overflow: auto;
+  scrollbar-color: #647aa1 #101a2c;
+  overscroll-behavior: contain;
+  background: #131f35;
+  border: 1px solid #596e94;
+  border-radius: .65rem;
+  box-shadow: 0 .9rem 2.5rem #030913b8;
+  padding: .3rem;
+  color: #edf1f9;
+  font-size: .91rem;
+}
+
+.portrait-picker-list .portrait-picker-option {
+  min-height: max(44px, 2.75rem);
+  padding: .23rem .45rem;
+  background: transparent;
+  border-color: transparent;
+  border-radius: .36rem;
+}
+
+.portrait-picker-list .portrait-picker-name { overflow-wrap: anywhere; }
+.portrait-picker-option:hover,
+.portrait-picker-option:focus-visible { background: #233550; outline: 1px solid #a8c3f6; outline-offset: -1px; }
+.portrait-picker-option[aria-selected="true"] { background: #263750; color: #ffdf8e; }
+
+@media (max-width: 600px) {
+  .portrait-picker-trigger .portrait-picker-name { overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+}

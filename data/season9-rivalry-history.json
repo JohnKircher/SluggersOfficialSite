@@ -1,0 +1,2564 @@
+{
+  "matches": [
+    {
+      "season": 1,
+      "playedAt": "2024-01-16T23:00:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "BenT",
+      "homeScore": 8,
+      "awayScore": 9
+    },
+    {
+      "season": 1,
+      "playedAt": "2024-01-16T23:30:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "Julian",
+      "homeScore": 6,
+      "awayScore": 7
+    },
+    {
+      "season": 1,
+      "playedAt": "2024-01-17T00:00:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "BenR",
+      "homeScore": 13,
+      "awayScore": 10
+    },
+    {
+      "season": 1,
+      "playedAt": "2024-01-17T00:30:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "Carby",
+      "homeScore": 7,
+      "awayScore": 4
+    },
+    {
+      "season": 1,
+      "playedAt": "2024-01-17T01:30:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "BenT",
+      "homeScore": 9,
+      "awayScore": 10
+    },
+    {
+      "season": 1,
+      "playedAt": "2024-01-17T02:00:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "Tom",
+      "homeScore": 13,
+      "awayScore": 6
+    },
+    {
+      "season": 1,
+      "playedAt": "2024-01-17T02:30:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "Carby",
+      "homeScore": 3,
+      "awayScore": 7
+    },
+    {
+      "season": 1,
+      "playedAt": "2024-01-17T03:00:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "HarryKirch",
+      "homeScore": 15,
+      "awayScore": 4
+    },
+    {
+      "season": 1,
+      "playedAt": "2025-01-21T22:00:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "Julian",
+      "homeScore": 6,
+      "awayScore": 11
+    },
+    {
+      "season": 1,
+      "playedAt": "2025-01-21T22:30:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "Kircher",
+      "homeScore": 22,
+      "awayScore": 6
+    },
+    {
+      "season": 1,
+      "playedAt": "2025-01-21T23:00:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "Carby",
+      "homeScore": 8,
+      "awayScore": 3
+    },
+    {
+      "season": 1,
+      "playedAt": "2025-01-21T23:30:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "HarryKirch",
+      "homeScore": 5,
+      "awayScore": 2
+    },
+    {
+      "season": 1,
+      "playedAt": "2025-01-23T23:00:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "BenR",
+      "homeScore": 4,
+      "awayScore": 11
+    },
+    {
+      "season": 1,
+      "playedAt": "2025-01-23T23:30:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "HarryKirch",
+      "homeScore": 8,
+      "awayScore": 6
+    },
+    {
+      "season": 1,
+      "playedAt": "2025-01-24T00:00:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "Jmo",
+      "homeScore": 3,
+      "awayScore": 2
+    },
+    {
+      "season": 1,
+      "playedAt": "2025-01-24T01:30:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "Tom",
+      "homeScore": 4,
+      "awayScore": 10
+    },
+    {
+      "season": 1,
+      "playedAt": "2025-01-29T02:00:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "BenT",
+      "homeScore": 8,
+      "awayScore": 10
+    },
+    {
+      "season": 1,
+      "playedAt": "2025-01-29T02:30:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "BenR",
+      "homeScore": 10,
+      "awayScore": 9
+    },
+    {
+      "season": 1,
+      "playedAt": "2025-01-29T03:00:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "Carby",
+      "homeScore": 1,
+      "awayScore": 6
+    },
+    {
+      "season": 1,
+      "playedAt": "2025-01-29T03:30:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "Kircher",
+      "homeScore": 1,
+      "awayScore": 13
+    },
+    {
+      "season": 1,
+      "playedAt": "2025-01-30T22:00:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "BenT",
+      "homeScore": 3,
+      "awayScore": 5
+    },
+    {
+      "season": 1,
+      "playedAt": "2025-01-30T22:30:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "Tom",
+      "homeScore": 5,
+      "awayScore": 4
+    },
+    {
+      "season": 1,
+      "playedAt": "2025-01-30T23:00:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "Julian",
+      "homeScore": 2,
+      "awayScore": 6
+    },
+    {
+      "season": 1,
+      "playedAt": "2025-01-30T23:30:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "BenR",
+      "homeScore": 3,
+      "awayScore": 2
+    },
+    {
+      "season": 1,
+      "playedAt": "2025-02-04T22:00:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "Tom",
+      "homeScore": 6,
+      "awayScore": 8
+    },
+    {
+      "season": 1,
+      "playedAt": "2025-02-04T22:30:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "Julian",
+      "homeScore": 2,
+      "awayScore": 15
+    },
+    {
+      "season": 1,
+      "playedAt": "2025-02-04T23:00:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "BenR",
+      "homeScore": 8,
+      "awayScore": 12
+    },
+    {
+      "season": 1,
+      "playedAt": "2025-02-04T23:30:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "HarryKirch",
+      "homeScore": 6,
+      "awayScore": 5
+    },
+    {
+      "season": 1,
+      "playedAt": "2025-02-06T22:00:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "BenT",
+      "homeScore": 4,
+      "awayScore": 3
+    },
+    {
+      "season": 1,
+      "playedAt": "2025-02-06T22:30:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "Tom",
+      "homeScore": 1,
+      "awayScore": 6
+    },
+    {
+      "season": 1,
+      "playedAt": "2025-02-06T23:00:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "BenR",
+      "homeScore": 4,
+      "awayScore": 8
+    },
+    {
+      "season": 1,
+      "playedAt": "2025-02-06T23:30:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "Kircher",
+      "homeScore": 12,
+      "awayScore": 7
+    },
+    {
+      "season": 1,
+      "playedAt": "2025-02-11T22:00:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "Jmo",
+      "homeScore": 12,
+      "awayScore": 4
+    },
+    {
+      "season": 1,
+      "playedAt": "2025-02-11T22:30:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "BenT",
+      "homeScore": 7,
+      "awayScore": 10
+    },
+    {
+      "season": 1,
+      "playedAt": "2025-02-11T23:00:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "Tom",
+      "homeScore": 8,
+      "awayScore": 7
+    },
+    {
+      "season": 1,
+      "playedAt": "2025-02-11T23:30:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "HarryKirch",
+      "homeScore": 9,
+      "awayScore": 6
+    },
+    {
+      "season": 1,
+      "playedAt": "2025-02-13T22:00:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "Tom",
+      "homeScore": 7,
+      "awayScore": 8
+    },
+    {
+      "season": 1,
+      "playedAt": "2025-02-13T22:30:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "BenT",
+      "homeScore": 5,
+      "awayScore": 13
+    },
+    {
+      "season": 1,
+      "playedAt": "2025-02-13T23:00:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "Jmo",
+      "homeScore": 5,
+      "awayScore": 4
+    },
+    {
+      "season": 1,
+      "playedAt": "2025-02-13T23:30:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "BenR",
+      "homeScore": 6,
+      "awayScore": 10
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-03-04T22:00:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "Jmo",
+      "homeScore": 4,
+      "awayScore": 3
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-03-04T22:30:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "Kircher",
+      "homeScore": 1,
+      "awayScore": 10
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-03-04T23:00:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "BenR",
+      "homeScore": 8,
+      "awayScore": 6
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-03-04T23:30:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "Julian",
+      "homeScore": 4,
+      "awayScore": 3
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-03-06T22:00:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "BenT",
+      "homeScore": 3,
+      "awayScore": 7
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-03-06T22:30:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "BenR",
+      "homeScore": 2,
+      "awayScore": 4
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-03-06T23:00:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "HarryKirch",
+      "homeScore": 5,
+      "awayScore": 6
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-03-06T23:30:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "Julian",
+      "homeScore": 3,
+      "awayScore": 6
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-03-11T21:00:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "HarryKirch",
+      "homeScore": 9,
+      "awayScore": 8
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-03-11T21:30:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "Tom",
+      "homeScore": 5,
+      "awayScore": 15
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-03-11T22:00:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "BenR",
+      "homeScore": 6,
+      "awayScore": 10
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-03-11T22:30:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "Julian",
+      "homeScore": 14,
+      "awayScore": 6
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-03-13T21:00:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "Tom",
+      "homeScore": 7,
+      "awayScore": 12
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-03-13T21:30:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "Carby",
+      "homeScore": 1,
+      "awayScore": 0
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-03-13T22:00:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "Julian",
+      "homeScore": 0,
+      "awayScore": 4
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-03-13T22:30:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "BenT",
+      "homeScore": 5,
+      "awayScore": 13
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-03-18T17:00:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "Tom",
+      "homeScore": 11,
+      "awayScore": 12
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-03-18T17:30:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "BenT",
+      "homeScore": 8,
+      "awayScore": 6
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-03-18T18:00:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "BenR",
+      "homeScore": 4,
+      "awayScore": 6
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-03-21T02:30:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "HarryKirch",
+      "homeScore": 16,
+      "awayScore": 6
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-03-21T03:00:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "Julian",
+      "homeScore": 11,
+      "awayScore": 1
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-03-21T03:30:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "Kircher",
+      "homeScore": 2,
+      "awayScore": 7
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-03-21T04:30:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "Kircher",
+      "homeScore": 0,
+      "awayScore": 1
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-03-21T05:00:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "Carby",
+      "homeScore": 19,
+      "awayScore": 9
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-03-25T21:00:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "Tom",
+      "homeScore": 5,
+      "awayScore": 2
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-03-25T21:30:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "HarryKirch",
+      "homeScore": 0,
+      "awayScore": 3
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-03-25T22:00:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "BenT",
+      "homeScore": 6,
+      "awayScore": 5
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-03-25T22:30:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "Carby",
+      "homeScore": 3,
+      "awayScore": 5
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-03-27T21:00:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "BenR",
+      "homeScore": 6,
+      "awayScore": 0
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-03-27T21:30:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "Jmo",
+      "homeScore": 6,
+      "awayScore": 12
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-03-27T22:00:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "Tom",
+      "homeScore": 6,
+      "awayScore": 5
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-03-27T22:30:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "Kircher",
+      "homeScore": 0,
+      "awayScore": 8
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-04-01T22:30:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "Jmo",
+      "homeScore": 1,
+      "awayScore": 10
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-04-01T23:00:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "Kircher",
+      "homeScore": 2,
+      "awayScore": 3
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-04-01T23:30:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "Carby",
+      "homeScore": 9,
+      "awayScore": 3
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-04-02T00:00:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "Julian",
+      "homeScore": 6,
+      "awayScore": 10
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-04-03T23:30:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "Jmo",
+      "homeScore": 10,
+      "awayScore": 11
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-04-04T00:00:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "HarryKirch",
+      "homeScore": 2,
+      "awayScore": 14
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-04-04T00:30:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "BenT",
+      "homeScore": 2,
+      "awayScore": 5
+    },
+    {
+      "season": 2,
+      "playedAt": "2025-04-04T01:00:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "BenR",
+      "homeScore": 5,
+      "awayScore": 15
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-04-22T21:00:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "Julian",
+      "homeScore": 8,
+      "awayScore": 4
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-04-22T21:30:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "Kircher",
+      "homeScore": 5,
+      "awayScore": 7
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-04-22T22:00:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "HarryKirch",
+      "homeScore": 10,
+      "awayScore": 2
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-04-22T22:30:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "Tom",
+      "homeScore": 10,
+      "awayScore": 1
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-04-24T20:00:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "BenT",
+      "homeScore": 18,
+      "awayScore": 8
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-04-24T20:30:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "HarryKirch",
+      "homeScore": 9,
+      "awayScore": 11
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-04-24T21:00:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "Carby",
+      "homeScore": 7,
+      "awayScore": 4
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-04-24T21:30:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "Tom",
+      "homeScore": 7,
+      "awayScore": 6
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-04-29T21:00:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "Carby",
+      "homeScore": 1,
+      "awayScore": 7
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-04-29T21:30:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "HarryKirch",
+      "homeScore": 5,
+      "awayScore": 17
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-04-29T22:00:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "Tom",
+      "homeScore": 7,
+      "awayScore": 8
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-04-29T23:00:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "Jmo",
+      "homeScore": 3,
+      "awayScore": 6
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-05-01T20:00:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "Jmo",
+      "homeScore": 4,
+      "awayScore": 2
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-05-01T20:30:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "BenR",
+      "homeScore": 14,
+      "awayScore": 4
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-05-01T21:00:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "Tom",
+      "homeScore": 12,
+      "awayScore": 7
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-05-01T21:30:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "BenT",
+      "homeScore": 2,
+      "awayScore": 7
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-05-06T21:00:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "HarryKirch",
+      "homeScore": 2,
+      "awayScore": 18
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-05-06T21:30:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "Jmo",
+      "homeScore": 8,
+      "awayScore": 15
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-05-06T22:00:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "Kircher",
+      "homeScore": 3,
+      "awayScore": 6
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-05-06T22:30:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "BenT",
+      "homeScore": 17,
+      "awayScore": 3
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-05-08T21:00:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "BenR",
+      "homeScore": 5,
+      "awayScore": 2
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-05-08T21:30:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "Julian",
+      "homeScore": 10,
+      "awayScore": 7
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-05-08T22:00:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "Carby",
+      "homeScore": 11,
+      "awayScore": 12
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-05-08T22:30:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "Kircher",
+      "homeScore": 6,
+      "awayScore": 10
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-05-13T21:00:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "Jmo",
+      "homeScore": 4,
+      "awayScore": 6
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-05-13T21:30:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "Carby",
+      "homeScore": 13,
+      "awayScore": 8
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-05-13T22:00:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "BenT",
+      "homeScore": 4,
+      "awayScore": 8
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-05-13T22:30:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "BenR",
+      "homeScore": 8,
+      "awayScore": 3
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-05-15T19:30:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "Jmo",
+      "homeScore": 13,
+      "awayScore": 5
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-05-15T20:00:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "Julian",
+      "homeScore": 4,
+      "awayScore": 2
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-05-15T20:30:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "HarryKirch",
+      "homeScore": 2,
+      "awayScore": 3
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-05-15T21:00:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "Kircher",
+      "homeScore": 5,
+      "awayScore": 4
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-05-20T21:00:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "Kircher",
+      "homeScore": 5,
+      "awayScore": 4
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-05-20T21:30:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "Julian",
+      "homeScore": 12,
+      "awayScore": 5
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-05-20T22:00:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "BenR",
+      "homeScore": 9,
+      "awayScore": 13
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-05-20T22:30:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "Tom",
+      "homeScore": 13,
+      "awayScore": 10
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-05-22T21:00:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "Julian",
+      "homeScore": 6,
+      "awayScore": 5
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-05-22T21:30:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "BenR",
+      "homeScore": 12,
+      "awayScore": 8
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-05-22T22:00:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "Carby",
+      "homeScore": 15,
+      "awayScore": 14
+    },
+    {
+      "season": 3,
+      "playedAt": "2025-05-22T22:30:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "BenT",
+      "homeScore": 20,
+      "awayScore": 22
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-06-10T22:00:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "Carby",
+      "homeScore": 9,
+      "awayScore": 20
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-06-10T22:30:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "HarryKirch",
+      "homeScore": 10,
+      "awayScore": 19
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-06-10T23:00:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "Tom",
+      "homeScore": 5,
+      "awayScore": 1
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-06-10T23:30:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "BenR",
+      "homeScore": 7,
+      "awayScore": 6
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-06-12T20:00:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "Jmo",
+      "homeScore": 8,
+      "awayScore": 9
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-06-12T20:30:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "Tom",
+      "homeScore": 7,
+      "awayScore": 6
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-06-12T21:00:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "BenT",
+      "homeScore": 8,
+      "awayScore": 29
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-06-12T21:30:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "BenR",
+      "homeScore": 7,
+      "awayScore": 0
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-06-17T19:00:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "BenT",
+      "homeScore": 8,
+      "awayScore": 12
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-06-17T19:00:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "Tom",
+      "homeScore": 13,
+      "awayScore": 10
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-06-17T19:00:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "BenR",
+      "homeScore": 3,
+      "awayScore": 2
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-06-17T19:00:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "Kircher",
+      "homeScore": 17,
+      "awayScore": 16
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-06-19T21:00:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "Kircher",
+      "homeScore": 11,
+      "awayScore": 8
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-06-19T21:30:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "Julian",
+      "homeScore": 2,
+      "awayScore": 4
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-06-19T22:00:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "BenR",
+      "homeScore": 15,
+      "awayScore": 22
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-06-19T22:30:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "Jmo",
+      "homeScore": 0,
+      "awayScore": 13
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-06-24T19:30:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "Tom",
+      "homeScore": 14,
+      "awayScore": 8
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-06-24T20:00:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "Kircher",
+      "homeScore": 4,
+      "awayScore": 3
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-06-24T20:30:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "HarryKirch",
+      "homeScore": 5,
+      "awayScore": 3
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-06-24T21:00:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "Jmo",
+      "homeScore": 9,
+      "awayScore": 12
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-06-27T01:00:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "Julian",
+      "homeScore": 3,
+      "awayScore": 19
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-06-27T01:30:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "Carby",
+      "homeScore": 6,
+      "awayScore": 16
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-06-27T02:00:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "BenT",
+      "homeScore": 17,
+      "awayScore": 9
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-06-27T02:30:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "HarryKirch",
+      "homeScore": 14,
+      "awayScore": 13
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-07-08T18:45:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "Kircher",
+      "homeScore": 12,
+      "awayScore": 7
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-07-08T19:15:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "BenT",
+      "homeScore": 19,
+      "awayScore": 5
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-07-08T19:45:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "Jmo",
+      "homeScore": 21,
+      "awayScore": 1
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-07-08T20:15:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "Julian",
+      "homeScore": 10,
+      "awayScore": 8
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-07-11T01:00:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "Kircher",
+      "homeScore": 8,
+      "awayScore": 5
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-07-11T01:30:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "Carby",
+      "homeScore": 15,
+      "awayScore": 18
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-07-11T02:00:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "Tom",
+      "homeScore": 15,
+      "awayScore": 17
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-07-11T02:30:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "HarryKirch",
+      "homeScore": 6,
+      "awayScore": 0
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-07-15T23:00:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "HarryKirch",
+      "homeScore": 4,
+      "awayScore": 11
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-07-15T23:30:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "Carby",
+      "homeScore": 17,
+      "awayScore": 10
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-07-16T00:00:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "Julian",
+      "homeScore": 9,
+      "awayScore": 10
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-07-16T00:30:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "BenR",
+      "homeScore": 5,
+      "awayScore": 3
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-07-18T00:30:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "Carby",
+      "homeScore": 6,
+      "awayScore": 11
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-07-18T01:00:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "Julian",
+      "homeScore": 5,
+      "awayScore": 16
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-07-18T01:30:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "BenT",
+      "homeScore": 1,
+      "awayScore": 4
+    },
+    {
+      "season": 4,
+      "playedAt": "2025-07-18T02:00:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "Jmo",
+      "homeScore": 1,
+      "awayScore": 12
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-08-21T00:15:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "Carby",
+      "homeScore": 4,
+      "awayScore": 7
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-08-21T00:45:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "Kircher",
+      "homeScore": 12,
+      "awayScore": 16
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-08-21T01:15:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "Jmo",
+      "homeScore": 7,
+      "awayScore": 34
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-08-21T01:45:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "Tom",
+      "homeScore": 14,
+      "awayScore": 8
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-08-22T01:00:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "BenT",
+      "homeScore": 8,
+      "awayScore": 11
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-08-22T01:30:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "HarryKirch",
+      "homeScore": 12,
+      "awayScore": 14
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-08-22T02:00:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "Carby",
+      "homeScore": 13,
+      "awayScore": 20
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-08-22T02:30:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "Kircher",
+      "homeScore": 7,
+      "awayScore": 11
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-08-26T21:00:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "HarryKirch",
+      "homeScore": 10,
+      "awayScore": 8
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-08-26T21:30:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "Jmo",
+      "homeScore": 14,
+      "awayScore": 4
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-08-26T22:00:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "Tom",
+      "homeScore": 6,
+      "awayScore": 11
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-08-26T22:30:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "Julian",
+      "homeScore": 10,
+      "awayScore": 1
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-08-29T01:00:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "Julian",
+      "homeScore": 5,
+      "awayScore": 14
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-08-29T01:30:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "BenR",
+      "homeScore": 6,
+      "awayScore": 0
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-08-29T02:00:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "Tom",
+      "homeScore": 9,
+      "awayScore": 6
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-08-29T02:30:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "BenT",
+      "homeScore": 9,
+      "awayScore": 5
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-09-04T20:00:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "Jmo",
+      "homeScore": 16,
+      "awayScore": 11
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-09-04T20:30:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "Julian",
+      "homeScore": 5,
+      "awayScore": 3
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-09-04T21:00:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "Kircher",
+      "homeScore": 17,
+      "awayScore": 12
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-09-04T21:30:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "BenT",
+      "homeScore": 5,
+      "awayScore": 4
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-09-05T21:00:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "BenR",
+      "homeScore": 11,
+      "awayScore": 5
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-09-05T21:30:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "Jmo",
+      "homeScore": 16,
+      "awayScore": 15
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-09-05T22:00:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "HarryKirch",
+      "homeScore": 3,
+      "awayScore": 7
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-09-05T22:30:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "Tom",
+      "homeScore": 8,
+      "awayScore": 5
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-09-09T22:00:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "Julian",
+      "homeScore": 10,
+      "awayScore": 5
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-09-09T22:30:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "HarryKirch",
+      "homeScore": 14,
+      "awayScore": 4
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-09-09T23:00:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "BenT",
+      "homeScore": 8,
+      "awayScore": 7
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-09-09T23:30:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "BenR",
+      "homeScore": 13,
+      "awayScore": 8
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-09-12T02:00:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "Julian",
+      "homeScore": 3,
+      "awayScore": 14
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-09-12T02:00:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "Carby",
+      "homeScore": 11,
+      "awayScore": 5
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-09-12T02:00:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "Jmo",
+      "homeScore": 8,
+      "awayScore": 11
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-09-12T02:00:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "Kircher",
+      "homeScore": 1,
+      "awayScore": 4
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-09-16T21:00:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "Kircher",
+      "homeScore": 10,
+      "awayScore": 22
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-09-16T21:30:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "Carby",
+      "homeScore": 1,
+      "awayScore": 4
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-09-16T22:00:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "BenR",
+      "homeScore": 4,
+      "awayScore": 5
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-09-16T22:30:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "Tom",
+      "homeScore": 9,
+      "awayScore": 8
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-09-19T01:00:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "Carby",
+      "homeScore": 2,
+      "awayScore": 21
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-09-19T01:30:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "BenR",
+      "homeScore": 14,
+      "awayScore": 13
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-09-19T02:00:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "HarryKirch",
+      "homeScore": 11,
+      "awayScore": 1
+    },
+    {
+      "season": 5,
+      "playedAt": "2025-09-19T02:30:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "BenT",
+      "homeScore": 1,
+      "awayScore": 4
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-11-04T22:00:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "Carby",
+      "homeScore": 11,
+      "awayScore": 13
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-11-04T22:30:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "HarryKirch",
+      "homeScore": 5,
+      "awayScore": 4
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-11-04T23:00:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "Kircher",
+      "homeScore": 2,
+      "awayScore": 14
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-11-04T23:30:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "BenR",
+      "homeScore": 6,
+      "awayScore": 5
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-11-06T23:30:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "BenT",
+      "homeScore": 11,
+      "awayScore": 9
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-11-07T00:00:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "Carby",
+      "homeScore": 4,
+      "awayScore": 9
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-11-07T00:30:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "HarryKirch",
+      "homeScore": 14,
+      "awayScore": 8
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-11-07T03:30:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "Tom",
+      "homeScore": 7,
+      "awayScore": 5
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-11-11T23:00:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "Tom",
+      "homeScore": 7,
+      "awayScore": 10
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-11-11T23:30:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "Kircher",
+      "homeScore": 5,
+      "awayScore": 7
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-11-12T00:00:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "BenR",
+      "homeScore": 10,
+      "awayScore": 4
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-11-12T00:30:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "Jmo",
+      "homeScore": 18,
+      "awayScore": 20
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-11-13T21:30:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "BenR",
+      "homeScore": 13,
+      "awayScore": 6
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-11-13T22:00:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "Julian",
+      "homeScore": 3,
+      "awayScore": 2
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-11-13T22:30:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "Jmo",
+      "homeScore": 6,
+      "awayScore": 11
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-11-13T23:00:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "BenT",
+      "homeScore": 10,
+      "awayScore": 9
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-11-18T22:00:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "Kircher",
+      "homeScore": 4,
+      "awayScore": 6
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-11-18T22:30:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "Jmo",
+      "homeScore": 0,
+      "awayScore": 1
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-11-18T23:00:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "HarryKirch",
+      "homeScore": 7,
+      "awayScore": 4
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-11-18T23:30:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "BenT",
+      "homeScore": 7,
+      "awayScore": 6
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-11-20T22:00:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "Tom",
+      "homeScore": 6,
+      "awayScore": 0
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-11-20T22:30:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "Julian",
+      "homeScore": 6,
+      "awayScore": 7
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-11-20T23:00:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "Kircher",
+      "homeScore": 4,
+      "awayScore": 8
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-11-20T23:30:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "BenR",
+      "homeScore": 16,
+      "awayScore": 11
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-12-02T23:00:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "Jmo",
+      "homeScore": 7,
+      "awayScore": 8
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-12-02T23:30:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "BenT",
+      "homeScore": 19,
+      "awayScore": 9
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-12-03T00:00:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "Tom",
+      "homeScore": 9,
+      "awayScore": 14
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-12-03T00:30:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "Julian",
+      "homeScore": 5,
+      "awayScore": 8
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-12-04T23:00:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "Jmo",
+      "homeScore": 4,
+      "awayScore": 8
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-12-04T23:30:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "Carby",
+      "homeScore": 0,
+      "awayScore": 14
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-12-05T00:00:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "Kircher",
+      "homeScore": 23,
+      "awayScore": 8
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-12-05T00:30:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "HarryKirch",
+      "homeScore": 6,
+      "awayScore": 9
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-12-09T23:00:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "HarryKirch",
+      "homeScore": 5,
+      "awayScore": 4
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-12-09T23:30:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "BenR",
+      "homeScore": 6,
+      "awayScore": 5
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-12-10T00:00:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "Julian",
+      "homeScore": 4,
+      "awayScore": 19
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-12-10T00:30:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "Carby",
+      "homeScore": 9,
+      "awayScore": 8
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-12-12T00:00:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "Carby",
+      "homeScore": 5,
+      "awayScore": 7
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-12-12T00:30:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "Julian",
+      "homeScore": 7,
+      "awayScore": 13
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-12-12T01:00:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "Tom",
+      "homeScore": 4,
+      "awayScore": 7
+    },
+    {
+      "season": 6,
+      "playedAt": "2025-12-12T01:30:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "BenT",
+      "homeScore": 13,
+      "awayScore": 6
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-01-22T22:00:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "BenR",
+      "homeScore": 7,
+      "awayScore": 6
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-01-22T22:30:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "BenT",
+      "homeScore": 8,
+      "awayScore": 10
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-01-22T23:00:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "Julian",
+      "homeScore": 5,
+      "awayScore": 7
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-01-22T23:30:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "Tom",
+      "homeScore": 6,
+      "awayScore": 4
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-01-24T00:00:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "Carby",
+      "homeScore": 23,
+      "awayScore": 15
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-01-24T00:30:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "HarryKirch",
+      "homeScore": 6,
+      "awayScore": 7
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-01-24T01:00:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "BenR",
+      "homeScore": 8,
+      "awayScore": 7
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-01-24T01:30:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "BenT",
+      "homeScore": 8,
+      "awayScore": 3
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-01-27T22:00:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "Jmo",
+      "homeScore": 12,
+      "awayScore": 4
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-01-27T22:30:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "Julian",
+      "homeScore": 8,
+      "awayScore": 3
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-01-27T23:00:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "Tom",
+      "homeScore": 14,
+      "awayScore": 24
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-01-27T23:30:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "HarryKirch",
+      "homeScore": 12,
+      "awayScore": 13
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-01-30T00:00:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "Tom",
+      "homeScore": 9,
+      "awayScore": 10
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-01-30T00:30:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "Kircher",
+      "homeScore": 5,
+      "awayScore": 35
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-01-30T01:00:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "Jmo",
+      "homeScore": 2,
+      "awayScore": 3
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-01-30T01:30:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "Carby",
+      "homeScore": 15,
+      "awayScore": 13
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-02-04T00:00:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "Julian",
+      "homeScore": 4,
+      "awayScore": 6
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-02-04T00:30:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "Jmo",
+      "homeScore": 8,
+      "awayScore": 6
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-02-04T01:00:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "BenT",
+      "homeScore": 2,
+      "awayScore": 19
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-02-04T01:30:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "Carby",
+      "homeScore": 23,
+      "awayScore": 7
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-02-04T22:00:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "Tom",
+      "homeScore": 9,
+      "awayScore": 12
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-02-04T22:30:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "Julian",
+      "homeScore": 10,
+      "awayScore": 9
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-02-04T23:00:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "HarryKirch",
+      "homeScore": 27,
+      "awayScore": 6
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-02-04T23:30:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "Kircher",
+      "homeScore": 9,
+      "awayScore": 5
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-02-11T00:00:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "Jmo",
+      "homeScore": 1,
+      "awayScore": 19
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-02-11T00:30:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "HarryKirch",
+      "homeScore": 10,
+      "awayScore": 14
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-02-11T01:00:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "Carby",
+      "homeScore": 2,
+      "awayScore": 1
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-02-11T01:30:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "Kircher",
+      "homeScore": 10,
+      "awayScore": 2
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-02-13T00:00:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "Jmo",
+      "homeScore": 3,
+      "awayScore": 7
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-02-13T00:30:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "BenR",
+      "homeScore": 11,
+      "awayScore": 7
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-02-13T01:00:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "Julian",
+      "homeScore": 10,
+      "awayScore": 8
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-02-13T01:30:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "BenT",
+      "homeScore": 8,
+      "awayScore": 15
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-02-18T01:00:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "BenT",
+      "homeScore": 12,
+      "awayScore": 29
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-02-18T01:30:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "BenR",
+      "homeScore": 4,
+      "awayScore": 10
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-02-18T02:00:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "Kircher",
+      "homeScore": 13,
+      "awayScore": 16
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-02-18T02:30:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "Tom",
+      "homeScore": 2,
+      "awayScore": 12
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-02-19T21:00:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "BenR",
+      "homeScore": 18,
+      "awayScore": 7
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-02-19T21:30:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "Kircher",
+      "homeScore": 5,
+      "awayScore": 11
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-02-19T22:00:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "HarryKirch",
+      "homeScore": 25,
+      "awayScore": 11
+    },
+    {
+      "season": 7,
+      "playedAt": "2026-02-19T22:30:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "Carby",
+      "homeScore": 12,
+      "awayScore": 11
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-06-18T01:00:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "Julian",
+      "homeScore": 15,
+      "awayScore": 2
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-06-18T01:30:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "Carby",
+      "homeScore": 6,
+      "awayScore": 15
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-06-18T02:00:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "Jmo",
+      "homeScore": 5,
+      "awayScore": 15
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-06-18T02:30:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "Tom",
+      "homeScore": 3,
+      "awayScore": 6
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-06-20T01:00:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "BenT",
+      "homeScore": 2,
+      "awayScore": 17
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-06-20T01:30:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "BenR",
+      "homeScore": 10,
+      "awayScore": 9
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-06-20T02:00:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "Julian",
+      "homeScore": 4,
+      "awayScore": 9
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-06-20T02:30:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "Carby",
+      "homeScore": 12,
+      "awayScore": 8
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-06-24T01:30:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "BenR",
+      "homeScore": 3,
+      "awayScore": 5
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-06-24T02:00:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "Jmo",
+      "homeScore": 3,
+      "awayScore": 14
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-06-24T02:30:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "Tom",
+      "homeScore": 6,
+      "awayScore": 4
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-06-24T03:00:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "HarryKirch",
+      "homeScore": 6,
+      "awayScore": 7
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-06-26T01:00:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "Tom",
+      "homeScore": 5,
+      "awayScore": 19
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-06-26T01:30:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "Kircher",
+      "homeScore": 6,
+      "awayScore": 10
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-06-26T02:00:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "HarryKirch",
+      "homeScore": 10,
+      "awayScore": 20
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-06-26T02:30:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "BenT",
+      "homeScore": 9,
+      "awayScore": 7
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-07-15T00:00:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "Jmo",
+      "homeScore": 6,
+      "awayScore": 18
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-07-15T00:30:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "HarryKirch",
+      "homeScore": 11,
+      "awayScore": 13
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-07-15T01:00:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "Carby",
+      "homeScore": 4,
+      "awayScore": 12
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-07-15T01:30:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "BenT",
+      "homeScore": 3,
+      "awayScore": 12
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-07-16T19:00:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "Kircher",
+      "homeScore": 9,
+      "awayScore": 11
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-07-16T19:30:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "Jmo",
+      "homeScore": 8,
+      "awayScore": 3
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-07-16T20:00:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "BenR",
+      "homeScore": 9,
+      "awayScore": 6
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-07-16T20:30:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "Tom",
+      "homeScore": 14,
+      "awayScore": 8
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-07-21T18:00:00+00:00",
+      "homeGM": "Julian",
+      "awayGM": "HarryKirch",
+      "homeScore": 2,
+      "awayScore": 6
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-07-21T18:30:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "BenR",
+      "homeScore": 11,
+      "awayScore": 8
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-07-21T19:00:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "BenT",
+      "homeScore": 18,
+      "awayScore": 15
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-07-21T19:30:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "Kircher",
+      "homeScore": 8,
+      "awayScore": 3
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-07-24T00:00:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "HarryKirch",
+      "homeScore": 12,
+      "awayScore": 1
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-07-24T00:30:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "Julian",
+      "homeScore": 4,
+      "awayScore": 3
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-07-24T01:00:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "Jmo",
+      "homeScore": 8,
+      "awayScore": 11
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-07-24T01:30:00+00:00",
+      "homeGM": "Kircher",
+      "awayGM": "Carby",
+      "homeScore": 8,
+      "awayScore": 13
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-07-29T02:00:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "Carby",
+      "homeScore": 8,
+      "awayScore": 7
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-07-29T02:30:00+00:00",
+      "homeGM": "BenR",
+      "awayGM": "Julian",
+      "homeScore": 5,
+      "awayScore": 12
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-07-29T03:00:00+00:00",
+      "homeGM": "BenT",
+      "awayGM": "Kircher",
+      "homeScore": 11,
+      "awayScore": 13
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-07-29T03:30:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "Tom",
+      "homeScore": 14,
+      "awayScore": 3
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-07-30T03:00:00+00:00",
+      "homeGM": "Carby",
+      "awayGM": "Julian",
+      "homeScore": 2,
+      "awayScore": 8
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-07-30T03:30:00+00:00",
+      "homeGM": "Jmo",
+      "awayGM": "Kircher",
+      "homeScore": 15,
+      "awayScore": 14
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-07-30T03:45:00+00:00",
+      "homeGM": "HarryKirch",
+      "awayGM": "BenR",
+      "homeScore": 16,
+      "awayScore": 6
+    },
+    {
+      "season": 8,
+      "playedAt": "2026-07-30T03:55:00+00:00",
+      "homeGM": "Tom",
+      "awayGM": "BenT",
+      "homeScore": 10,
+      "awayScore": 14
+    }
+  ]
+}

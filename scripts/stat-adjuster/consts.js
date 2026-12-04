@@ -361,14 +361,14 @@ let inputGlobal = {
 };
 
 var tabSelectors = document.getElementsByClassName('tab_selection');
-var tabs = document.getElementsByClassName('tab');
-for (var i in tabSelectors) {
-    let selector = tabSelectors[i];
-    let tab = tabs[i];
-    selector.onclick = function () {
-        [...tabs].forEach(x => x.classList.add('invisible'));
-        tab.classList.remove('invisible');
-        [...tabSelectors].forEach(x => x.classList.remove('selected'));
-        selector.classList.add('selected');
-    }
+var tabs = document.querySelectorAll('#tabs > .tab');
+for (const [index, selector] of Array.from(tabSelectors).entries()) {
+    selector.addEventListener('click', () => {
+        tabs.forEach((tab, tabIndex) => tab.classList.toggle('invisible', index !== tabIndex));
+        for (const button of tabSelectors) {
+            const selected = button === selector;
+            button.classList.toggle('selected', selected);
+            button.setAttribute('aria-pressed', String(selected));
+        }
+    });
 }

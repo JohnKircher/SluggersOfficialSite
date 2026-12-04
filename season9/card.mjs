@@ -3,6 +3,7 @@ import {
   STAT_RULES, TRAJECTORIES, validateSubmission,
 } from '/scripts/season9-rules.mjs';
 import { displayGameTime } from './schedule-time.mjs';
+import { previousCardSelections } from './reuse-card.mjs';
 
 const positionNames = {
   P: 'P · Starting pitcher', C: 'C · Catcher', '1B': '1B · First base', '2B': '2B · Second base',
@@ -17,6 +18,7 @@ const side = url.get('side');
 let roster;
 let players;
 let setup;
+let previous;
 let saved = false;
 let locked = false;
 let saving = false;
@@ -262,6 +264,7 @@ function render() {
   renderChanges();
   renderStadium();
   get('card-inputs').disabled = locked || saving;
+  get('reuse-card').disabled = locked || saving || !previous;
   get('save-card').disabled = locked || saving;
   get('save-card').textContent = saving ? 'Saving…' : (saved ? 'Save match card' : 'Submit match card');
   get('card-status').textContent = locked ? 'Locked' : (saved ? 'Submitted' : 'Draft');
@@ -287,6 +290,13 @@ async function getJson(path, options) {
   return body;
 }
 
+get('reuse-card').addEventListener('click', () => {
+  if (locked || saving || !previous) return;
+  setup = { ...setup, ...structuredClone(previous.selections) };
+  setup.pitchingOrder = leadWith(setup.pitchingOrder, pitcher());
+  edit();
+  get('reuse-note').textContent = `Week ${previous.week} selections loaded. Your stadium choice is unchanged. Submit when ready.`;
+});
 get('add-stat').addEventListener('click', () => {
   setup.statAdjustments.push({ playerId: '', stat: '', points: 0 });
   edit();
@@ -348,6 +358,13 @@ try {
   if (submitted) setup.pitchingOrder = leadWith(setup.pitchingOrder, pitcher());
   saved = Boolean(submitted);
   locked = Boolean(match.locked || match.completed || commissionerPreview);
+  if (!locked && match.week > 1) {
+    previous = previousCardSelections(state.fixtures, match, roster);
+    get('reuse-row').hidden = false;
+    get('reuse-note').textContent = previous
+      ? `Copy from Week ${previous.week}, Night ${previous.night}, Game ${previous.slot}. Keep this match’s stadium selection.`
+      : 'No earlier submitted match card is available to re-use.';
+  }
   const scheduleLink = document.querySelector('.schedule-link');
   if (commissionerPreview) scheduleLink.href = `/season9/commissioner.html#schedule/${encodeURIComponent(matchId)}`;
   get('club-name').textContent = club.name + ' match card';

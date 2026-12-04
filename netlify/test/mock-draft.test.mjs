@@ -4,6 +4,7 @@ import test from 'node:test';
 import {
   addMockPick, chemistryWithRoster, createMockDraft, mockRosters, nextMockTurn, restoreMockDraft
 } from '../../scripts/mock-draft.mjs';
+import { availableDraftPlayers } from '../../season9/official-draft.mjs';
 
 const players = JSON.parse(readFileSync(new URL('../../data/players.json', import.meta.url), 'utf8'));
 const pool = new Set(players);
@@ -67,4 +68,55 @@ test('older browser drafts keep their team order, pick mode, and valid picks', (
 test('chemistry keeps matches in either direction and ignores the player themself', () => {
   const chemistry = { A: { likes: ['A', 'B'] }, C: { hates: ['A'] } };
   assert.deepEqual(chemistryWithRoster(chemistry, 'A', ['A', 'B', 'C']), { good: ['B'], bad: ['C'] });
+});
+
+test('mock teams can all finish nine-player rosters without picking a captain', () => {
+  const captains = new Set(JSON.parse(readFileSync(new URL('../../data/captains.json', import.meta.url), 'utf8')));
+  const nonCaptains = players.filter(name => !captains.has(name)).slice(0, 72);
+  const draft = createMockDraft(teams);
+
+  for (const player of nonCaptains) assert.ok(addMockPick(draft, player, pool));
+  const rosters = mockRosters(draft);
+  assert.deepEqual(rosters.map(roster => roster.length), Array(8).fill(9));
+  assert.ok(rosters.flat().every(player => !captains.has(player)));
+  assert.equal(nextMockTurn(draft), null);
+});
+
+test('the official draft board lists both a Mii and a captain for a roster’s ninth pick', () => {
+  const roster = Array.from({ length: 8 }, (_, i) => ({ id: `player-${i}`, name: `Player ${i}` }));
+  const captain = { id: 'mario', name: 'Mario', captain: true };
+  const mii = { id: 'red-mii-female', name: 'Red Mii Female', mii: true };
+  const clubs = [{ id: 'home', roster }, { id: 'away', roster: [] }];
+  const picks = roster.map(({ id }) => ({ playerId: id, clubId: 'home' }));
+
+  const draft = { currentClubId: 'home', picks };
+  const { options } = availableDraftPlayers({ clubs, draft, catalog: [...roster, captain, mii] }, {});
+  assert.deepEqual(options.map(({ player }) => player.id), [captain.id, mii.id]);
+});
+
+test('mock teams reaching the eight-Mii limit may draft any remaining built-in', () => {
+  const miis = players.filter(name => /\bMii\b/i.test(name));
+  const builtIns = players.filter(name => !miis.includes(name));
+  const draft = createMockDraft(teams);
+  let mii = 0;
+  let builtIn = 0;
+  for (let i = 0; i < 64; i += 1) {
+    const { team } = nextMockTurn(draft);
+    assert.ok(addMockPick(draft, team === 0 ? miis[mii++] : builtIns[builtIn++], pool));
+  }
+  assert.equal(addMockPick(draft, miis[mii], pool), null);
+  assert.deepEqual(addMockPick(draft, builtIns[builtIn], pool), { team: 0, player: builtIns[builtIn] });
+});
+
+test('at the eight-Mii limit the official board still lists built-ins without captain status', () => {
+  const roster = Array.from({ length: 8 }, (_, i) => ({ id: `mii-${i}`, name: `Mii ${i}`, mii: true }));
+  const mii = { id: 'blue-mii-male', name: 'Blue Mii Male', mii: true };
+  const regular = { id: 'boo', name: 'Boo', captain: false };
+  const clubs = [{ id: 'home', roster }, { id: 'away', roster: [] }];
+  const picks = roster.map(({ id }) => ({ playerId: id, clubId: 'home' }));
+  const draft = { currentClubId: 'home', picks };
+
+  const { options, needsBuiltIn } = availableDraftPlayers({ clubs, draft, catalog: [...roster, mii, regular] }, {});
+  assert.equal(needsBuiltIn, true);
+  assert.deepEqual(options.map(({ player }) => player.id), [regular.id]);
 });

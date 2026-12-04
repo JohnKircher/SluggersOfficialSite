@@ -109,23 +109,15 @@ function positionChange(position, nextId) {
     setup.changes = setup.changes.filter(row => row.playerId !== originalId);
     if (setup.starPlayerId === originalId) setup.starPlayerId = null;
   }
-  const first = setup.battingOrder[0];
-  if (!players.get(first).captain) {
-    const captain = starters().find(id => players.get(id).captain);
-    setup.battingOrder = leadWith(setup.battingOrder, captain);
-  }
   setup.pitchingOrder = leadWith(setup.pitchingOrder, pitcher());
   edit(elsewhere ? '' : 'The new player takes the open spots in both orders.');
 }
 
 function renderLineup() {
-  const fieldCaptains = starters().filter(id => players.get(id).captain);
+  const choices = roster.map(player => player.id);
   const displayOrder = POSITIONS.map(position => setup.lineup.find(row => row.position === position));
   const fields = displayOrder.map(({ id, position }) => {
-    const choices = roster.filter(player =>
-      id !== fieldCaptains[0] || fieldCaptains.length > 1 || player.captain || starters().includes(player.id),
-    );
-    const field = playerField('position-' + position, positionNames[position], choices.map(row => row.id), id,
+    const field = playerField('position-' + position, positionNames[position], choices, id,
       nextId => positionChange(position, nextId));
     field.dataset.position = position;
     if (portrait) {
@@ -143,16 +135,11 @@ function renderLineup() {
 }
 
 function renderOrder(containerId, order, batting) {
-  const first = order[0];
   const positions = batting ? order : order.slice(1);
   get(containerId).replaceChildren(...positions.map((id, index) => {
     const absoluteIndex = batting ? index : index + 1;
-    const eligible = batting
-      ? order.filter(nextId => nextId === id ||
-        (absoluteIndex === 0 ? players.get(nextId).captain : nextId !== first || players.get(id).captain))
-      : positions;
     return playerField(containerId + '-' + index, batting ? 'Batter ' + (index + 1) : 'Reliever ' + (index + 1),
-      eligible, id, selected => {
+      positions, id, selected => {
         const from = order.indexOf(selected);
         [order[from], order[absoluteIndex]] = [order[absoluteIndex], order[from]];
         edit();
@@ -282,16 +269,10 @@ function render() {
 }
 
 function makeDefault() {
-  const active = roster.slice(0, POSITIONS.length);
-  if (!active.some(player => player.captain)) {
-    const captain = roster.find(player => player.captain);
-    if (!captain) throw new Error('This roster needs a built-in captain before it can submit.');
-    active[active.length - 1] = captain;
-  }
-  const order = active.map(player => player.id);
+  const order = roster.slice(0, POSITIONS.length).map(player => player.id);
   return {
     side, lineup: POSITIONS.map((position, index) => ({ position, id: order[index] })),
-    battingOrder: leadWith(order, active.find(player => player.captain).id),
+    battingOrder: [...order],
     pitchingOrder: order, starPlayerId: null, statAdjustments: [], changes: [],
     stadium: side === 'home'
       ? { picks: ['mario-stadium-day', 'daisy-cruiser-night'], preferred: 'mario-stadium-day' }

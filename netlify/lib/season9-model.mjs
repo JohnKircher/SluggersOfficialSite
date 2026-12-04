@@ -1,7 +1,7 @@
 import captainsList from '../../data/captains.json' with { type: 'json' };
 import mockPlayers from '../../data/players.json' with { type: 'json' };
 import gameRoster from './season9-catalog.json' with { type: 'json' };
-import { validateSubmission } from '../../scripts/season9-rules.mjs';
+import { MAX_MIIS_PER_TEAM, validateSubmission } from '../../scripts/season9-rules.mjs';
 
 const ROSTER_SIZE = 9;
 const DIVISIONS = ['east', 'west'];
@@ -173,15 +173,8 @@ function pick(state, playerId) {
     throw new Error('Choose an available player.');
   }
   const club = clubs.find(item => item.id === draft.currentClubId);
-  const missingCaptain = clubs.filter(item => !item.roster.some(member => member.captain)).length;
-  const clubHasCaptain = club.roster.some(member => member.captain);
-  const captainCount = state.catalog.filter(item => item.captain).length
-    - draft.picks.filter(item => state.catalog.find(member => member.id === item.playerId)?.captain).length;
-  if (!clubHasCaptain && !player.captain && club.roster.length === ROSTER_SIZE - 1) {
-    throw new Error(`${club.name} needs a captain for its last roster spot.`);
-  }
-  if (clubHasCaptain && player.captain && captainCount <= missingCaptain) {
-    throw new Error('Save the remaining captains for clubs that still need one.');
+  if (player.mii && club.roster.filter(member => member.mii).length >= MAX_MIIS_PER_TEAM) {
+    throw new Error(`A team can draft up to ${MAX_MIIS_PER_TEAM} Miis. Choose a built-in player for the last roster spot.`);
   }
   club.roster.push(player);
   draft.picks.push({ clubId: club.id, playerId });
@@ -209,6 +202,19 @@ function undo(state) {
     state.setup.finalized = false;
     delete state.setup.miiAssignments[previous.playerId];
   }
+}
+
+export function canResetDraft(state) {
+  return !state.setup.finalized && state.fixtures.length === 0 && !state.attempt && !state.runner;
+}
+
+function resetDraft(state) {
+  if (!canResetDraft(state)) throw new Error('A finalized draft or a season with matches cannot be reset.');
+  state.clubs.forEach(club => { club.roster = []; });
+  state.draft.picks = [];
+  state.draft.complete = false;
+  state.draft.currentClubId = nextDrafter(state.draft);
+  state.setup.miiAssignments = {};
 }
 
 function scheduleInUse(state) {
@@ -325,8 +331,8 @@ function submit(state, match, side, submission) {
   const club = state.clubs.find(item => item.id === match[`${side}Id`]);
   const checked = validateSubmission(submission, club.roster);
   if (!checked.ok) throw new Error(checked.errors.join(' '));
-  if (!club.roster.some(player => player.id === checked.submission.battingOrder[0] && player.captain)) {
-    throw new Error('Put an eligible captain first in the batting order for AutoPlay.');
+  if (checked.submission.lineup.filter(player => player.mii).length > MAX_MIIS_PER_TEAM) {
+    throw new Error(`A lineup can field up to ${MAX_MIIS_PER_TEAM} Miis.`);
   }
   match.submissions[side] = checked.submission;
 }
@@ -337,6 +343,7 @@ export function applyAction(previous, { action, ...args }) {
     case 'configure': configure(state, args.clubs, args.order); break;
     case 'pick': pick(state, args.playerId); break;
     case 'undo': undo(state); break;
+    case 'reset-draft': resetDraft(state); break;
     case 'choose-mii': chooseMii(state, args.slotId, args.avatarId); break;
     case 'undo-mii': undoMii(state); break;
     case 'finalize-setup': finalizeSetup(state, args.clubs); break;

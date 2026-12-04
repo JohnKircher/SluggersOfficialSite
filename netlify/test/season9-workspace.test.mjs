@@ -83,12 +83,11 @@ function draftedSeason({ finalized = true } = {}) {
   return { season, inventory };
 }
 
-function card(side, club) {
+function card(side, club, leadoffId) {
   const order = club.roster.map(player => player.id);
-  const captain = club.roster.find(player => player.captain).id;
   return {
     side, lineup: POSITIONS.map((position, index) => ({ position, id: order[index] })),
-    battingOrder: [captain, ...order.filter(id => id !== captain)], pitchingOrder: order,
+    battingOrder: leadoffId ? [leadoffId, ...order.filter(id => id !== leadoffId)] : order, pitchingOrder: order,
     starPlayerId: order[2], statAdjustments: [{ playerId: order[2], stat: 'speed', points: 6 }],
     changes: [],
     stadium: side === 'home' ? { picks: ['mario-stadium-day', 'yoshi-park-night'], preferred: 'yoshi-park-night' }
@@ -258,4 +257,123 @@ test('Mii assignments follow pick order across teams and preserve both slots and
   assert.equal(borat.miiAvatar.engineName, 'Yellow Mii');
   assert.equal(missHot.engineName, 'Blue Mii');
   assert.equal(missHot.miiAvatar.pickerName, 'Miss hot ');
+});
+
+test('captains are optional, an ordinary character can join eight Miis, and a Mii can lead off', async () => {
+  let season = newSeason();
+  const available = () => {
+    const picked = new Set(season.draft.picks.map(({ playerId }) => playerId));
+    return season.catalog.filter(player => !picked.has(player.id));
+  };
+  for (let pick = 0; pick < 64; pick += 1) {
+    const chooseMii = season.draft.currentClubId === 'east-1';
+    const player = available().find(player => Boolean(player.mii) === chooseMii && !player.captain);
+    assert.ok(player);
+    season = applyAction(season, { action: 'pick', playerId: player.id });
+  }
+  assert.equal(season.draft.currentClubId, 'east-1');
+  assert.equal(season.clubs[0].roster.filter(player => player.mii).length, 8);
+  assert.throws(() => applyAction(season, {
+    action: 'pick', playerId: available().find(player => player.mii).id,
+  }), /up to 8 Miis/);
+  const ordinary = available().find(player => !player.mii && !player.captain);
+  season = applyAction(season, { action: 'pick', playerId: ordinary.id });
+  assert.equal(season.clubs[0].roster.length, 9);
+  assert.ok(season.clubs[0].roster.every(player => !player.captain));
+  while (!season.draft.complete) {
+    season = applyAction(season, { action: 'pick', playerId: available().find(player => !player.mii).id });
+  }
+  const inventory = Array.from({ length: 8 }, (_, index) => ({
+    avatarId: 'test-avatar-' + index, playerId: 'test-avatar-' + index,
+    name: 'Test Avatar ' + index, pickerName: 'Avatar ' + index, index,
+    engineName: 'Pink Mii (F)', color: 'Pink', gender: 'female',
+  }));
+  season = refreshMiiInventory(season, inventory);
+  for (const [index, pick] of miiDraftQueue(season).entries()) {
+    season = applyAction(season, { action: 'choose-mii', slotId: pick.slotId, avatarId: inventory[index].avatarId });
+  }
+  season = applyAction(season, { action: 'finalize-setup' });
+  const { request } = setup(season);
+  const admin = await request('/sign-in', { body: { code: adminSecret } });
+  const [{ code }] = (await request('/invites', { cookie: admin.cookie, body: { clubId: 'east-1' } })).data.invites;
+  const manager = await request('/sign-in', { body: { code } });
+  const match = season.fixtures.find(fixture => fixture.homeId === 'east-1');
+  const home = season.clubs.find(club => club.id === 'east-1');
+  const mii = home.roster.find(player => player.mii);
+  const submit = await request('/actions', { cookie: manager.cookie, body: {
+    action: 'submit', matchId: match.id, side: 'home', submission: card('home', home, mii.id),
+  } });
+  assert.equal(submit.status, 200);
+  assert.equal(submit.data.state.fixtures.find(fixture => fixture.id === match.id).submissions.home.battingOrder[0], mii.id);
+});
+
+test('an available captain stays draftable even when other teams have none', () => {
+  let season = newSeason();
+  for (let index = 0; index < 48; index += 1) {
+    const claimed = new Set(season.draft.picks.map(({ playerId }) => playerId));
+    const chooseCaptain = ['east-1', 'east-2'].includes(season.draft.currentClubId);
+    const choice = season.catalog.find(player => Boolean(player.captain) === chooseCaptain &&
+      !player.mii && !claimed.has(player.id));
+    assert.ok(choice);
+    season = applyAction(season, { action: 'pick', playerId: choice.id });
+  }
+  assert.equal(season.draft.picks.filter(pick => season.catalog.find(player => player.id === pick.playerId).captain).length, 12);
+  assert.equal(season.clubs.filter(club => !club.roster.some(player => player.captain)).length, 6);
+});
+
+test('commissioner reset clears partial Mii setup and draft cards, preserving configured clubs and private access', async () => {
+  let { season } = draftedSeason({ finalized: false });
+  const renamed = season.clubs[0];
+  renamed.name = 'Commissioner Team Name';
+  season.draft.order = [...season.draft.order].reverse();
+  season.setup.inventoryRequestedAt = '2026-12-05T10:20:30Z';
+  season.setup.inventoryUpdatedAt = '2026-12-05T10:21:00Z';
+  const slotId = miiDraftQueue(season)[0].slotId;
+  season = applyAction(season, { action: 'choose-mii', slotId, avatarId: 'borat' });
+  const backend = setup(season);
+  const { request } = backend;
+  const admin = await request('/sign-in', { body: { code: adminSecret } });
+  const invites = (await request('/invites', { cookie: admin.cookie, body: {} })).data.invites;
+  const manager = await request('/sign-in', { body: { code: invites[0].code } });
+  const reset = (cookie, expectedPick) => request('/actions', { cookie, body: { action: 'reset-draft', expectedPick } });
+  assert.equal((await reset(manager.cookie, 72)).status, 403);
+  assert.equal((await reset(admin.cookie)).status, 409);
+  assert.equal((await reset(admin.cookie, 71)).status, 409);
+  assert.equal(backend.stored().season.draft.picks.length, 72);
+  backend.saveResults({ matches: [{ matchId: 's9-01' }] });
+  assert.equal((await reset(admin.cookie, 72)).status, 409);
+  assert.equal(backend.stored().season.draft.picks.length, 72);
+  backend.saveResults(null);
+  const snapshot = await reset(admin.cookie, 72);
+  assert.equal(snapshot.status, 200);
+  const resetSeason = snapshot.data.state;
+  assert.equal(resetSeason.clubs[0].name, 'Commissioner Team Name');
+  assert.ok(resetSeason.clubs.every((club, index) => club.roster.length === 0 && club.division === season.clubs[index].division));
+  assert.deepEqual(resetSeason.draft.order, season.draft.order);
+  assert.equal(resetSeason.draft.currentClubId, season.draft.order[0]);
+  assert.deepEqual(resetSeason.draft.picks, []);
+  assert.equal(resetSeason.draft.complete, false);
+  assert.deepEqual(resetSeason.setup.miiAssignments, {});
+  assert.deepEqual(resetSeason.setup.miiSlots, season.setup.miiSlots);
+  assert.deepEqual(resetSeason.setup.miiQueue, []);
+  assert.equal(resetSeason.setup.inventoryRequestedAt, season.setup.inventoryRequestedAt);
+  assert.equal(resetSeason.setup.inventoryUpdatedAt, season.setup.inventoryUpdatedAt);
+  assert.equal((await request('/account', { cookie: manager.cookie })).status, 200);
+  assert.equal((await request('/sign-in', { body: { code: invites[1].code } })).status, 200);
+});
+
+test('commissioner reset refuses a finalized schedule or an existing fixture or runner', async () => {
+  const { season } = draftedSeason();
+  for (const blocked of [season, { ...season, setup: { ...season.setup, finalized: false } }, {
+    ...newSeason(), attempt: { matchId: 's9-01' },
+  }]) {
+    const backend = setup(blocked);
+    const { request } = backend;
+    const admin = await request('/sign-in', { body: { code: adminSecret } });
+    const denied = await request('/actions', { cookie: admin.cookie, body: {
+      action: 'reset-draft', expectedPick: blocked.draft.picks.length,
+    } });
+    assert.equal(denied.status, 409);
+    assert.deepEqual(backend.stored().season, blocked);
+  }
 });

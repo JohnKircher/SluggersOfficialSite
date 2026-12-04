@@ -1,3 +1,5 @@
+import { MAX_MIIS_PER_TEAM } from './season9-rules.mjs';
+
 export const ROSTER_SIZE = 9;
 const TEAM_LIMIT = 8;
 const TEAM_NAME_LIMIT = 28;
@@ -33,8 +35,10 @@ export function nextMockTurn(draft, rosters = mockRosters(draft)) {
 }
 
 export function addMockPick(draft, player, playerPool) {
-  const turn = nextMockTurn(draft);
+  const rosters = mockRosters(draft);
+  const turn = nextMockTurn(draft, rosters);
   if (!turn || !playerPool.has(player) || draft.picks.some(pick => pick.player === player)) return null;
+  if (isMii(player) && reachedMiiLimit(rosters[turn.team])) return null;
   const pick = { team: turn.team, player };
   draft.picks.push(pick);
   return pick;
@@ -81,6 +85,7 @@ const escapeHtml = (value) => String(value).replace(/[&<>"']/g, char => ({
 
 const portraitKey = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const isMii = name => /\bMii\b/i.test(name);
+const reachedMiiLimit = roster => roster.filter(isMii).length >= MAX_MIIS_PER_TEAM;
 
 export function chemistryWithRoster(chemistry, player, roster) {
   const good = [];
@@ -182,7 +187,8 @@ async function initMockDraft() {
     const selected = new Set(draft.picks.map(({ player }) => player));
     const term = search.value.trim().toLowerCase();
     const filter = chemistryFilter.value;
-    const available = [...playerPool].filter(player => !selected.has(player));
+    const needsBuiltIn = reachedMiiLimit(rosters[turn.team]);
+    const available = [...playerPool].filter(player => !selected.has(player) && !(needsBuiltIn && isMii(player)));
     const options = available
       .filter(player => player.toLowerCase().includes(term))
       .map(player => ({ player, links: chemistryWithRoster(chemistry, player, rosters[turn.team]) }))
@@ -191,9 +197,10 @@ async function initMockDraft() {
         || a.player.localeCompare(b.player));
 
     byId('mockAvailable').textContent = `${options.length} of ${available.length} available players`;
-    byId('mockBoardNote').textContent = rosters[turn.team].length
-      ? `Chemistry is based on ${draft.teams[turn.team]}’s current roster.`
-      : `Choose a player for ${draft.teams[turn.team]}.`;
+    byId('mockBoardNote').textContent = needsBuiltIn
+      ? `${draft.teams[turn.team]} already has ${MAX_MIIS_PER_TEAM} Miis. Choose any built-in character.`
+      : rosters[turn.team].length ? `Chemistry is based on ${draft.teams[turn.team]}’s current roster.`
+        : `Choose a player for ${draft.teams[turn.team]}.`;
     board.innerHTML = options.map(({ player, links }, index) => `
       <article class="mock-player-card" aria-labelledby="mockCandidate${index}">
         <button class="mock-player" type="button" data-player="${escapeHtml(player)}" aria-label="${escapeHtml('Draft ' + player + ' for ' + draft.teams[turn.team])}">

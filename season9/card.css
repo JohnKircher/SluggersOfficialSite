@@ -33,6 +33,8 @@ h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); margin: 0; line-height: 1.2; }
 h2 { font-size: 1.12rem; margin: 0; }
 p { color: var(--muted); margin: 4px 0 12px; }
 .heading p { margin: 6px 0 0; }
+.reuse-row { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem 1rem; margin-bottom: 16px; }
+.reuse-row p { margin: 0; font-size: .9rem; }
 .inputs { min-width: 0; border: 0; margin: 0; padding: 0; }
 .form-grid { display: grid; grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr); gap: 16px; align-items: start; }
 .fieldings, .adjustments { display: grid; min-width: 0; align-content: start; gap: 16px; }
@@ -185,4 +187,5 @@ button:hover:enabled { filter: brightness(1.08); }
   .practice-site .heading { gap: .55rem; padding-block: .72rem; }
   .practice-site .submit-row { position: static; padding: .65rem; }
   .submit-row button { width: 100%; }
+  .reuse-row button { width: 100%; }
 }

@@ -26,6 +26,10 @@
     </header>
     <p id="load-error" class="message error" role="alert" hidden></p>
     <form id="card" hidden>
+      <div id="reuse-row" class="reuse-row" hidden>
+        <button id="reuse-card" class="secondary" type="button" aria-describedby="reuse-note" disabled>Re-use last week’s selections</button>
+        <p id="reuse-note" role="status"></p>
+      </div>
       <fieldset id="card-inputs" class="inputs" aria-label="Match card">
         <div class="form-grid">
           <div class="fieldings">

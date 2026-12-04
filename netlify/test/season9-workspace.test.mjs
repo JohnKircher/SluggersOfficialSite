@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import test from 'node:test';
-import { applyAction, newSeason, refreshMiiInventory } from '../lib/season9-model.mjs';
+import mockPlayers from '../../data/players.json' with { type: 'json' };
+import { applyAction, migrateMiiDraft, miiDraftQueue, MiiDraftMigrationError, newSeason, refreshMiiInventory } from '../lib/season9-model.mjs';
 import { createSeasonWorkspace } from '../lib/season9-workspace.mjs';
 import { POSITIONS } from '../../scripts/season9-rules.mjs';
 
@@ -49,26 +50,36 @@ function setup(season) {
     saveResults: value => { results = value; } };
 }
 
-function draftedSeason() {
+const namedInventory = [
+  { avatarId: 'borat', playerId: 'borat', name: 'Borat', pickerName: 'Borat', index: 9,
+    engineName: 'Yellow Mii', color: 'Yellow', gender: 'male' },
+  { avatarId: 'mj-heehee', playerId: 'mj-heehee', name: 'MJ HeeHee', pickerName: 'MJ', index: 3,
+    engineName: 'Red Mii (F)', color: 'Red', gender: 'female' },
+  { avatarId: 'miss-hot', playerId: 'miss-hot', name: 'Miss hot', pickerName: 'Miss hot ', index: 24,
+    engineName: 'Pink Mii (F)', color: 'Pink', gender: 'female' },
+];
+
+function draftedSeason({ finalized = true } = {}) {
   let season = newSeason();
   while (!season.draft.complete) {
     const picked = new Set(season.draft.picks.map(row => row.playerId));
     const club = season.clubs.find(row => row.id === season.draft.currentClubId);
     const open = season.catalog.filter(row => !picked.has(row.id));
-    const player = open.find(row => row.captain && !club.roster.some(row => row.captain))
-      ?? open.find(row => !row.captain && !row.mii) ?? open.find(row => !row.captain);
+    const forcedSlot = { 9: 'red-mii-female', 15: 'blue-mii-male' }[season.draft.picks.length];
+    const player = (forcedSlot && open.find(row => row.id === forcedSlot))
+      || open.find(row => row.captain && !club.roster.some(row => row.captain))
+      || open.find(row => !row.captain && !row.mii) || open.find(row => !row.mii) || open.find(row => !row.captain);
     assert.ok(player);
     season = applyAction(season, { action: 'pick', playerId: player.id });
   }
-  const miis = season.clubs.flatMap(club => club.roster).filter(player => player.mii);
-  const colors = ['Red', 'Blue', 'Yellow', 'Green', 'White', 'Pink', 'Black', 'Brown', 'Purple', 'Orange', 'Light Blue', 'Light Green'];
-  const inventory = miis.map(({ id, name }, index) => ({
-    avatarId: id, playerId: id, name, pickerName: name.slice(0, 10), index,
-    engineName: `${colors[index]} Mii`, color: colors[index], gender: 'male',
-  }));
+  const inventory = namedInventory;
   season = refreshMiiInventory(season, inventory);
-  season = applyAction(season, { action: 'assign-miis', assignments: Object.fromEntries(miis.map(({ id }) => [id, id])) });
-  season = applyAction(season, { action: 'finalize-setup' });
+  if (finalized) {
+    for (const [index, pick] of miiDraftQueue(season).entries()) {
+      season = applyAction(season, { action: 'choose-mii', slotId: pick.slotId, avatarId: inventory[index].avatarId });
+    }
+    season = applyAction(season, { action: 'finalize-setup' });
+  }
   return { season, inventory };
 }
 
@@ -98,6 +109,11 @@ test('public pregame snapshot exposes schedule and archive, never authentication
   assert.equal(response.data.fixtures[0].id, 's9-01');
   assert.equal(response.data.fixtures[0].scheduledAt, time);
   assert.equal(response.data.draft.picks.length, 72);
+  const blueMiiPick = response.data.draft.picks.find(pick => pick.playerId === 'blue-mii-male');
+  assert.equal(blueMiiPick.playerName, 'Blue Mii Male');
+  assert.equal(blueMiiPick.avatarName, 'MJ HeeHee');
+  assert.ok(response.data.clubs.some(club => club.roster.some(player => player.id === 'mj-heehee' &&
+    player.name === 'MJ HeeHee' && player.draftSlotId === 'blue-mii-male')));
   assert.equal(response.data.matches.length, 0);
   assert.equal(response.data.standings.length, 8);
   assert.equal(response.data.allTimeStats.batting[0].name, 'Historical Player');
@@ -167,6 +183,12 @@ test('match card permissions, commissioner lock, scoped runner claims and durabl
   const claimed = claims.find(result => result.status === 200).data;
   assert.equal(claimed.fixture.seasonId, 'season-9');
   assert.equal(claimed.fixture.home.submission.lineup.length, 9);
+  const mj = [claimed.fixture.home, claimed.fixture.away].flatMap(team => team.roster).find(player => player.id === 'mj-heehee');
+  assert.equal(mj.engineName, 'Blue Mii');
+  assert.equal(mj.gender, 'male');
+  assert.equal(mj.miiAvatar.engineName, 'Red Mii (F)');
+  assert.equal(mj.miiAvatar.gender, 'female');
+  assert.equal(mj.miiAvatar.index, 3);
   assert.equal((await operation('complete', claimed.attemptId)).status, 409);
   assert.equal((await operation('release', claimed.attemptId)).data.released, true);
   assert.equal((await operation('release', claimed.attemptId)).data.released, true);
@@ -193,4 +215,47 @@ test('stale commissioner draft operations fail instead of changing the next club
   assert.equal((await pick('luigi', 0)).status, 409);
   assert.equal((await pick('luigi', 1)).status, 200);
   assert.equal((await request('/actions', { cookie: admin.cookie, body: { action: 'seed-draft' } })).status, 400);
+});
+
+test('official draft uses the exact mock pool and safely preserves compatible prior picks', () => {
+  const season = newSeason();
+  assert.deepEqual(season.catalog.map(player => player.name), mockPlayers);
+  assert.equal(season.catalog.filter(player => player.mii).length, 19);
+  assert.deepEqual(season.catalog.find(player => player.id === 'purple-mii-female'), {
+    id: 'purple-mii-female', name: 'Purple Mii Female', engineName: 'Purple Mii (F)',
+    captain: false, mii: true, color: 'Purple', gender: 'female',
+  });
+  const old = applyAction(season, { action: 'pick', playerId: 'mario' });
+  delete old.miiDraftVersion;
+  old.catalog = [...old.catalog.filter(player => !player.mii), { id: 'borat', name: 'Borat', mii: true }];
+  const migrated = migrateMiiDraft(old);
+  assert.deepEqual(migrated.draft.picks, old.draft.picks);
+  assert.deepEqual(migrated.clubs, old.clubs);
+  assert.deepEqual(migrated.catalog.map(player => player.name), mockPlayers);
+  old.draft.picks.push({ clubId: 'east-2', playerId: 'borat' });
+  assert.throws(() => migrateMiiDraft(old), MiiDraftMigrationError);
+});
+
+test('Mii assignments follow pick order across teams and preserve both slots and original identities', () => {
+  let { season } = draftedSeason({ finalized: false });
+  const queue = miiDraftQueue(season);
+  assert.deepEqual(queue.map(({ clubId, slotId }) => [clubId, slotId]), [
+    ['west-3', 'red-mii-female'], ['east-1', 'blue-mii-male'],
+  ]);
+  assert.throws(() => applyAction(season, { action: 'choose-mii', slotId: queue[1].slotId, avatarId: 'borat' }), /pick order/);
+  assert.throws(() => applyAction(season, { action: 'finalize-setup' }), /every drafted Mii/);
+  season = applyAction(season, { action: 'choose-mii', slotId: queue[0].slotId, avatarId: 'borat' });
+  assert.throws(() => applyAction(season, { action: 'choose-mii', slotId: queue[1].slotId, avatarId: 'borat' }), /already drafted/);
+  season = applyAction(season, { action: 'choose-mii', slotId: queue[1].slotId, avatarId: 'mj-heehee' });
+  season = applyAction(season, { action: 'undo-mii' });
+  assert.deepEqual(miiDraftQueue(season).map(({ avatarId }) => avatarId), ['borat', null]);
+  season = applyAction(season, { action: 'choose-mii', slotId: queue[1].slotId, avatarId: 'miss-hot' });
+  season = applyAction(season, { action: 'finalize-setup' });
+  assert.throws(() => applyAction(season, { action: 'undo-mii' }), /locked/);
+  const borat = season.clubs.flatMap(club => club.roster).find(player => player.id === 'borat');
+  const missHot = season.clubs.flatMap(club => club.roster).find(player => player.id === 'miss-hot');
+  assert.equal(borat.engineName, 'Red Mii (F)');
+  assert.equal(borat.miiAvatar.engineName, 'Yellow Mii');
+  assert.equal(missHot.engineName, 'Blue Mii');
+  assert.equal(missHot.miiAvatar.pickerName, 'Miss hot ');
 });

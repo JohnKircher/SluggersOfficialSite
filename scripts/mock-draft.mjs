@@ -329,4 +329,4 @@ async function initMockDraft() {
   byId('mockWorkspace').hidden = false;
 }
 
-if (typeof document !== 'undefined') void initMockDraft();
+if (typeof document !== 'undefined' && document.getElementById('mockWorkspace')) void initMockDraft();

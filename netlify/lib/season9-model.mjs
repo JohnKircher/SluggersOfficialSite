@@ -1,4 +1,5 @@
 import captainsList from '../../data/captains.json' with { type: 'json' };
+import mockPlayers from '../../data/players.json' with { type: 'json' };
 import gameRoster from './season9-catalog.json' with { type: 'json' };
 import { validateSubmission } from '../../scripts/season9-rules.mjs';
 
@@ -30,17 +31,40 @@ function slug(value) {
 const captains = new Set(captainsList.map(slug));
 const miiNames = new Map(gameRoster.miis.map(name => [slug(name), name]));
 const miiEngineSlots = new Set(gameRoster.miiEngineSlots);
+const builtInEngineNames = new Map(gameRoster.builtIn);
+const SLOT_PATTERN = /^(.+) Mii (Male|Female)$/;
 
 function catalog() {
-  const characters = gameRoster.builtIn.map(([name, engineName]) => ({
-    id: slug(name), name, engineName, captain: captains.has(slug(name)),
-  }));
-  const miis = [...miiNames].map(([id, name]) => ({ id, name, engineName: null, captain: false, mii: true }));
-  const players = [...characters, ...miis];
-  if (players.length < 8 * ROSTER_SIZE || new Set(players.map(player => player.id)).size !== players.length) {
+  const players = mockPlayers.map(name => {
+    const id = slug(name);
+    const match = SLOT_PATTERN.exec(name);
+    if (!match) return { id, name, engineName: builtInEngineNames.get(name), captain: captains.has(id) };
+    const [, color, label] = match;
+    const gender = label.toLowerCase();
+    const engineName = `${color} Mii${gender === 'female' ? ' (F)' : ''}`;
+    if (!miiEngineSlots.has(engineName)) throw new Error(`The mock draft slot ${name} has no game character.`);
+    return { id, name, engineName, captain: false, mii: true, color, gender };
+  });
+  if (players.length < 8 * ROSTER_SIZE || new Set(players.map(player => player.id)).size !== players.length
+    || players.some(player => !player.id || !player.engineName)
+    || new Set(players.map(player => player.engineName)).size !== players.length) {
     throw new Error('The draft catalog contains incompatible player IDs.');
   }
   return players;
+}
+
+export class MiiDraftMigrationError extends Error {}
+
+export function migrateMiiDraft(state) {
+  if (state.miiDraftVersion === 2) return state;
+  const nextCatalog = catalog();
+  const previousCatalog = new Map(state.catalog.map(player => [player.id, player]));
+  const compatible = new Set(nextCatalog.filter(player => !player.mii).map(player => player.id));
+  if (state.draft.picks.some(pick => previousCatalog.get(pick.playerId)?.mii || !compatible.has(pick.playerId))
+    || state.setup.finalized || Object.keys(state.setup.miiAssignments).length || state.fixtures.length) {
+    throw new MiiDraftMigrationError('This draft already includes old-format Mii or match data. Review it before changing to slot picks.');
+  }
+  return { ...state, miiDraftVersion: 2, catalog: nextCatalog };
 }
 
 export function newSeason() {
@@ -49,6 +73,7 @@ export function newSeason() {
   return {
     id: 'season-9',
     name: 'Season 9',
+    miiDraftVersion: 2,
     clubs,
     catalog: catalog(),
     draft: { order: clubs.map(club => club.id), picks: [], currentClubId: clubs[0].id, complete: false },
@@ -58,10 +83,16 @@ export function newSeason() {
 }
 
 function verifiedMiiSlots(inventory) {
-  if (!Array.isArray(inventory) || new Set(inventory.map(row => row?.avatarId)).size !== inventory.length
-      || inventory.some(row => !row || row.avatarId !== row.playerId || !miiNames.has(row.avatarId)
-        || miiNames.get(row.avatarId) !== row.name || typeof row.pickerName !== 'string' || !row.pickerName.trim()
-        || !Number.isSafeInteger(row.index) || row.index < 0 || !['male', 'female'].includes(row.gender)
+  const draftIds = new Set(catalog().map(player => player.id));
+  const shortText = value => typeof value === 'string' && value.trim().length > 0 && value.length <= 80
+    && !/[\u0000-\u001f\u007f]/.test(value);
+  if (!Array.isArray(inventory) || inventory.length > 100 || new Set(inventory.map(row => row?.avatarId)).size !== inventory.length
+      || inventory.some(row => !row || row.avatarId !== row.playerId || typeof row.avatarId !== 'string'
+        || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(row.avatarId) || row.avatarId.length > 100 || draftIds.has(row.avatarId)
+        || !shortText(row.name) || row.name !== row.name.trim() || !shortText(row.pickerName)
+        || (miiNames.has(row.avatarId) && miiNames.get(row.avatarId) !== row.name)
+        || (miiNames.has(slug(row.name)) && slug(row.name) !== row.avatarId)
+        || !Number.isSafeInteger(row.index) || row.index < 0 || row.index > 99 || !['male', 'female'].includes(row.gender)
         || !miiEngineSlots.has(row.engineName) || row.engineName !== `${row.color} Mii${row.gender === 'female' ? ' (F)' : ''}`)
       || new Set(inventory.map(row => row.index)).size !== inventory.length) {
     throw new Error('File 1 returned an invalid Mii inventory.');
@@ -73,6 +104,17 @@ function verifiedMiiSlots(inventory) {
 export function refreshMiiInventory(state, miiInventory) {
   if (!state.setup) return state;
   return { ...state, setup: { ...state.setup, miiSlots: verifiedMiiSlots(miiInventory) } };
+}
+
+export function miiDraftQueue(state) {
+  const players = new Map(state.catalog.filter(player => player.mii).map(player => [player.id, player]));
+  return state.draft.picks.flatMap(({ clubId, playerId }) => {
+    const slot = players.get(playerId);
+    return slot ? [{
+      slotId: slot.id, clubId, name: slot.name, engineName: slot.engineName, color: slot.color, gender: slot.gender,
+      avatarId: state.setup.miiAssignments[slot.id] ?? null,
+    }] : [];
+  });
 }
 
 function nextDrafter(draft) {
@@ -155,8 +197,11 @@ function undo(state) {
   }
   const previous = state.draft.picks.pop();
   if (!previous) throw new Error('There are no picks to undo.');
-  const club = state.clubs.find(item => item.id === previous.clubId);
-  club.roster = club.roster.filter(player => player.id !== previous.playerId);
+  // Finalized clubs use avatars' official identities. Restore the original slot cards when reopening the draft.
+  const catalogById = new Map(state.catalog.map(player => [player.id, player]));
+  for (const club of state.clubs) {
+    club.roster = state.draft.picks.filter(pick => pick.clubId === club.id).map(pick => catalogById.get(pick.playerId));
+  }
   state.draft.complete = false;
   state.draft.currentClubId = nextDrafter(state.draft);
   state.fixtures = [];
@@ -175,60 +220,63 @@ function requireSetup(state) {
   if (!state.setup || !state.draft.complete) throw new Error('Complete the draft before finalizing Season 9 setup.');
 }
 
-function chosenAvatars(state, assignments) {
-  if (!assignments || typeof assignments !== 'object' || Array.isArray(assignments)) {
-    throw new Error('Choose File 1 avatars for the drafted Miis.');
-  }
-  const drafted = new Set(state.clubs.flatMap(club => club.roster.filter(player => player.mii).map(player => player.id)));
-  const slots = new Map(state.setup.miiSlots.map(slot => [slot.avatarId, slot]));
-  const chosen = new Map();
-  const used = new Set();
-  for (const [playerId, avatarId] of Object.entries(assignments)) {
-    const slot = slots.get(avatarId);
-    if (!drafted.has(playerId) || !slot) throw new Error('Choose an available File 1 avatar for a drafted Mii.');
-    if (used.has(slot.engineName)) throw new Error('Choose a different color and gender slot for each drafted Mii.');
-    used.add(slot.engineName);
-    chosen.set(playerId, slot);
-  }
-  return { drafted, chosen };
+function requireMiiDraftOpen(state) {
+  requireSetup(state);
+  if (state.setup.finalized || scheduleInUse(state)) throw new Error('The Mii draft is locked.');
 }
 
-function assignMiis(state, assignments) {
-  requireSetup(state);
-  const { chosen } = chosenAvatars(state, assignments);
-  const previous = state.setup.miiAssignments;
-  if (chosen.size === Object.keys(previous).length && [...chosen].every(([id, slot]) => previous[id] === slot.avatarId)) return;
-  if (scheduleInUse(state)) throw new Error('Mii assignments are locked because the schedule is already in use.');
-  state.setup.miiAssignments = Object.fromEntries([...chosen].map(([id, slot]) => [id, slot.avatarId]));
-  state.setup.finalized = false;
-  state.fixtures = [];
+function chooseMii(state, slotId, avatarId) {
+  requireMiiDraftOpen(state);
+  const nextPick = miiDraftQueue(state).find(pick => !pick.avatarId);
+  if (!nextPick || nextPick.slotId !== slotId) throw new Error('Choose the avatar for the next slot in Mii pick order.');
+  if (!state.setup.miiSlots.some(avatar => avatar.avatarId === avatarId)) throw new Error('Choose an available File 1 avatar.');
+  if (Object.values(state.setup.miiAssignments).includes(avatarId)) throw new Error('That avatar was already drafted.');
+  state.setup.miiAssignments[slotId] = avatarId;
+}
+
+function undoMii(state) {
+  requireMiiDraftOpen(state);
+  const lastPick = miiDraftQueue(state).findLast(pick => pick.avatarId);
+  if (!lastPick) throw new Error('There are no Mii picks to undo.');
+  delete state.setup.miiAssignments[lastPick.slotId];
+}
+
+function lockRosterPlayer(slot, avatar) {
+  return {
+    ...slot,
+    id: avatar.avatarId, name: avatar.name,
+    draftSlotId: slot.id, draftSlotName: slot.name,
+    miiAvatar: {
+      avatarId: avatar.avatarId, name: avatar.name, pickerName: avatar.pickerName, index: avatar.index,
+      color: avatar.color, gender: avatar.gender, engineName: avatar.engineName,
+    },
+  };
 }
 
 function finalizeSetup(state, clubs = state.clubs) {
   requireSetup(state);
-  const { drafted, chosen } = chosenAvatars(state, state.setup.miiAssignments);
-  if (chosen.size !== drafted.size) throw new Error('Assign a verified File 1 avatar to every drafted Mii.');
+  const inventory = new Map(state.setup.miiSlots.map(avatar => [avatar.avatarId, avatar]));
+  const queue = miiDraftQueue(state);
+  const chosen = new Map(queue.map(pick => [pick.slotId, inventory.get(pick.avatarId)]));
+  if ([...chosen.values()].some(avatar => !avatar) ||
+      new Set(queue.map(pick => pick.avatarId)).size !== queue.length) {
+    throw new Error('Choose a different verified File 1 avatar for every drafted Mii slot.');
+  }
   const byId = Array.isArray(clubs) ? new Map(clubs.map(club => [club?.id, club?.division])) : new Map();
   if (!Array.isArray(clubs) || clubs.length !== 8 || byId.size !== 8
       || state.clubs.some(club => !DIVISIONS.includes(byId.get(club.id)))
       || DIVISIONS.some(division => clubs.filter(club => club.division === division).length !== 4)) {
     throw new Error('Place four of the existing clubs in each division.');
   }
-  const rosterChanged = player => {
-    const slot = chosen.get(player.id);
-    return slot && (slot.engineName !== player.engineName || slot.pickerName !== player.miiAvatar?.pickerName
-      || slot.avatarId !== player.miiAvatar?.avatarId);
-  };
-  if (state.setup.finalized && state.clubs.every(club =>
-    byId.get(club.id) === club.division && !club.roster.some(rosterChanged))) return;
+  if (state.setup.finalized && state.clubs.every(club => byId.get(club.id) === club.division)) return;
   if (scheduleInUse(state)) throw new Error('Season setup is locked because the schedule is already in use.');
+  const players = new Map(state.catalog.map(player => [player.id, player]));
   state.clubs = state.clubs.map(club => ({
     ...club,
     division: byId.get(club.id),
-    roster: club.roster.map(player => {
-      const slot = chosen.get(player.id);
-      return slot ? { ...player, engineName: slot.engineName,
-        miiAvatar: { avatarId: slot.avatarId, name: slot.name, pickerName: slot.pickerName } } : player;
+    roster: state.draft.picks.filter(pick => pick.clubId === club.id).map(({ playerId }) => {
+      const slot = players.get(playerId);
+      return slot.mii ? lockRosterPlayer(slot, chosen.get(playerId)) : slot;
     }),
   }));
   state.setup.finalized = true;
@@ -289,7 +337,8 @@ export function applyAction(previous, { action, ...args }) {
     case 'configure': configure(state, args.clubs, args.order); break;
     case 'pick': pick(state, args.playerId); break;
     case 'undo': undo(state); break;
-    case 'assign-miis': assignMiis(state, args.assignments); break;
+    case 'choose-mii': chooseMii(state, args.slotId, args.avatarId); break;
+    case 'undo-mii': undoMii(state); break;
     case 'finalize-setup': finalizeSetup(state, args.clubs); break;
     case 'reschedule': reschedule(fixture(state, args.matchId), args.scheduledAt); break;
     case 'move': move(state, fixture(state, args.matchId), args.direction); break;

@@ -1,5 +1,6 @@
-import { closePortraitPicker, enhancePortraitSelect, loadPortraits, showLeagueBrand } from './portraits.mjs';
+import { loadPortraits, showLeagueBrand } from './portraits.mjs';
 import { displayGameTime, localDateInput } from './schedule-time.mjs';
+import { createOfficialDraftBoard, orderedMiiPicks } from './official-draft.mjs';
 
 const byId = (id) => document.getElementById(id);
 const api = '/api/season9';
@@ -45,11 +46,12 @@ let currentResultId;
 let sending = false;
 let polling = false;
 let draftSignature = '';
+let configurationSignature = '';
 let scheduleSignature = '';
 let runnerSignature = '';
 let inviteSignature = '';
 let loadedResults = false;
-let portrait;
+let draftBoard;
 
 function node(tag, content, ...children) {
   const element = document.createElement(tag);
@@ -134,6 +136,7 @@ async function perform(action, data = {}, message = '') {
     if (message) setMessage('request-message', message);
     if (action === 'finalize-setup') location.hash = '#schedule';
     if (action === 'launch') byId('runner-panel').scrollIntoView?.({ block: 'center' });
+    return true;
   } catch (error) {
     setMessage('request-error', error.message);
     if (error.status === 409) {
@@ -150,9 +153,8 @@ function renderSetup() {
   const { clubs, draft } = state;
   const locked = draft.picks.length > 0;
   byId('team-fields').disabled = locked;
-  byId('draft-instructions').textContent = state.workspaceSite
-    ? 'Enter each team’s name and position in the snake draft.'
-    : 'Enter each team’s name, division, and draft position.';
+  byId('open-draft-setup').disabled = locked;
+  if (locked && byId('draft-setup').open) byId('draft-setup').close();
   byId('team-config').replaceChildren(...clubs.map((team) => {
     const name = input('text', team.name);
     name.name = 'name';
@@ -167,16 +169,12 @@ function renderSetup() {
     order.max = clubs.length;
     order.required = true;
     const divisionField = node('label', 'Division', division);
-    divisionField.hidden = Boolean(state.workspaceSite);
+    divisionField.hidden = true;
     const row = styled('div', 'team-config-row', null,
       node('label', 'Team name', name), divisionField, node('label', 'Pick order', order));
     row.dataset.club = team.id;
     return row;
   }));
-}
-
-function draftMiis() {
-  return state.clubs.flatMap(team => rosterOf(team).filter(player => player.mii).map(player => ({ player, team })));
 }
 
 function divisionSelections() {
@@ -186,47 +184,21 @@ function divisionSelections() {
 function updateDivisionCount() {
   const east = divisionSelections().filter(({ division }) => division === 'east').length;
   const west = state.clubs.length - east;
-  const assigned = draftMiis().filter(({ player }) => state.setup.miiAssignments[player.id]).length;
   byId('division-count').textContent = `${east} East · ${west} West`;
-  byId('finalize-setup').disabled = east !== 4 || west !== 4 || assigned !== draftMiis().length || scheduleInUse();
+  byId('finalize-setup').disabled = east !== 4 || west !== 4 || orderedMiiPicks(state).some(({ avatarId }) => !avatarId) || scheduleInUse();
 }
 
 function renderPostDraftSetup() {
   if (!state.workspaceSite || !state.setup) return;
   const active = state.draft.complete;
-  const { miiSlots, miiAssignments, finalized } = state.setup;
-  const miis = draftMiis();
-  const assigned = miis.filter(({ player }) => miiAssignments[player.id]).length;
+  const { finalized } = state.setup;
+  const miis = orderedMiiPicks(state);
   const locks = scheduleInUse();
   byId('setup-waiting').hidden = active;
   byId('mii-panel').hidden = !active || !miis.length;
-  byId('division-panel').hidden = !active || assigned !== miis.length;
+  byId('division-panel').hidden = !active || miis.some(({ avatarId }) => !avatarId);
   if (!active) return;
-
-  const slots = miiSlots.map(slot => [slot.avatarId, `${slot.color} · ${slot.gender} · ${slot.name}`]);
-  const avatars = new Map(miiSlots.map(slot => [slot.avatarId, slot]));
-  closePortraitPicker?.();
-  byId('mii-list').replaceChildren(...miis.map(({ player, team }) => {
-    const choose = select([['', 'Choose a File 1 avatar'], ...slots]);
-    choose.name = player.id;
-    choose.value = miiAssignments[player.id] || '';
-    choose.disabled = locks;
-    const option = miiSlots.find(slot => slot.playerId === player.id);
-    const heading = styled('span', 'setup-player', null,
-      ...(portrait ? [portrait(player)] : []), node('strong', player.name), node('small', team.name));
-    const label = styled('label', 'setup-control', null, heading, choose);
-    enhancePortraitSelect?.(choose, `File 1 avatar for ${player.name}`, value => {
-      const avatar = avatars.get(value);
-      return avatar ? portrait({ ...avatar, id: avatar.avatarId }) : null;
-    });
-    if (option && !locks) label.append(node('small', `File 1 match · ${option.color} · ${option.gender}`));
-    return label;
-  }));
-  byId('mii-progress').textContent = state.miiInventoryError || (assigned === miis.length
-    ? 'All Mii assignments saved.' : `${assigned} of ${miis.length} Mii assignments saved. Save them all to set the divisions.`);
-  byId('save-miis').disabled = !slots.length || locks;
-  byId('reload-miis').hidden = false;
-  byId('reload-miis').disabled = locks;
+  if (miis.length) draftBoard.renderMiiDraft();
 
   byId('division-list').replaceChildren(...state.clubs.map(team => {
     const division = select([['east', 'East'], ['west', 'West']]);
@@ -238,64 +210,6 @@ function renderPostDraftSetup() {
   }));
   byId('finalize-setup').textContent = finalized ? 'Update divisions' : 'Create season schedule';
   updateDivisionCount();
-}
-
-function renderCatalog() {
-  if (!state || state.draft.complete) return;
-  const { draft, catalog } = state;
-  const query = byId('catalog-search').value.toLowerCase().trim();
-  const picked = new Set(draft.picks.map(({ playerId }) => playerId));
-  const current = club(draft.currentClubId);
-  const eligible = catalog.filter((player) => !picked.has(player.id) && (
-    !query || `${player.name} ${player.engineName ?? ''}`.toLowerCase().includes(query)
-  ));
-  const list = byId('catalog');
-  list.replaceChildren(...eligible.map((player) => {
-    const pick = button(null, 'player-option', () => perform('pick', { playerId: player.id, expectedPick: state.draft.picks.length }, `${player.name} drafted.`));
-    pick.append(styled('span', 'player-name', null, ...(portrait ? [portrait(player)] : []), node('span', player.name)));
-    if (player.captain) pick.append(styled('span', 'captain', 'Captain'));
-    pick.setAttribute('aria-label', `Draft ${player.name}`);
-    pick.disabled = !current;
-    return pick;
-  }));
-  if (!eligible.length) list.append(empty('No available players match your search.'));
-}
-
-function renderDraft() {
-  const { draft, clubs, catalog } = state;
-  const current = club(draft.currentClubId);
-  const picks = draft.picks;
-  const total = clubs.length * 9;
-  const round = Math.floor(picks.length / clubs.length) + 1;
-  const turn = draft.complete ? 'Draft complete' : current ? `Round ${round} · Pick ${picks.length + 1} · ${current.name} is up` : 'Save the draft order to begin.';
-  byId('draft-turn').textContent = turn;
-  byId('roster-progress').textContent = `${picks.length} of ${total} roster spots filled`;
-  byId('pick-controls').hidden = draft.complete || !current;
-  byId('undo-pick').disabled = !picks.length || Boolean(state.setup?.finalized) || scheduleInUse();
-  renderCatalog();
-
-  const recent = byId('recent-picks');
-  const players = new Map(catalog.map((player) => [player.id, player.name]));
-  const tail = picks.slice(-5);
-  const ordered = node('ol', null, ...tail.map((pick) => node('li', `${players.get(pick.playerId) || pick.playerId} · ${teamName(pick.clubId)}`)));
-  ordered.start = picks.length - tail.length + 1;
-  recent.replaceChildren();
-  if (tail.length) recent.append(node('h3', 'Recent picks'), ordered);
-  if (draft.complete) recent.append(state.workspaceSite && !state.setup?.finalized
-    ? link('Assign Miis and divisions', '#setup') : link('Open the schedule', '#schedule'));
-
-  byId('rosters').replaceChildren(...draft.order.map(club).filter(Boolean).map((team) => {
-    const roster = rosterOf(team);
-    const division = state.setup?.finalized ? `${team.division === 'east' ? 'East' : 'West'} · ` : '';
-    const header = styled('div', 'roster-head', null, node('h3', team.name), node('small', `${division}${roster.length}/9`));
-    const content = roster.length ? node('ul', null, ...roster.map((player) => {
-      const row = node('li', null, styled('span', 'player-name', null,
-        ...(portrait ? [portrait(player)] : []), node('span', player.name)));
-      if (player.captain) row.append(styled('span', 'captain', 'Captain'));
-      return row;
-    })) : styled('p', 'empty', 'Waiting for picks');
-    return styled('article', `roster${current?.id === team.id ? ' current' : ''}`, null, header, content);
-  }));
 }
 
 function statusFor(fixture) {
@@ -510,7 +424,6 @@ function buildGameTables(match) {
 }
 
 function renderResults() {
-  closePortraitPicker?.();
   const root = byId('results');
   root.replaceChildren();
   byId('player-totals').hidden = !snapshot?.seasonStats;
@@ -591,11 +504,15 @@ function applyState(next) {
   byId('season-progress').textContent = !draft.complete ? `${clubs.length} teams · ${draft.picks.length} draft picks made`
     : state.workspaceSite && !state.setup?.finalized ? `${clubs.length} drafted teams · Mii and division setup pending`
     : `${clubs.length} drafted teams · ${fixtures.length} regular-season games`;
+  const configurationKey = JSON.stringify([draft.order, Boolean(draft.picks.length), clubs.map(({ id, name, division }) => [id, name, division])]);
+  if (configurationKey !== configurationSignature) {
+    configurationSignature = configurationKey;
+    renderSetup();
+  }
   const draftKey = JSON.stringify([draft, clubs, state.setup, state.miiInventoryError]);
   if (draftKey !== draftSignature) {
     draftSignature = draftKey;
-    renderSetup();
-    renderDraft();
+    draftBoard.renderDraft();
     renderPostDraftSetup();
   }
   const scheduleKey = JSON.stringify([fixtures, draft.complete, runner?.matchId, runner?.phase]);
@@ -614,9 +531,10 @@ function applyState(next) {
 }
 
 function route() {
-  closePortraitPicker?.();
+  if (!state) return;
   const [target, id] = (location.hash.slice(1) || 'draft').split('/');
   currentRoute = routes.includes(target) && (target !== 'setup' || state?.workspaceSite) ? target : 'draft';
+  byId('commissioner-heading').hidden = currentRoute === 'draft';
   for (const name of routes) byId(`view-${name}`).hidden = name !== currentRoute;
   for (const navigation of document.querySelectorAll('[data-route]')) {
     if (navigation.dataset.route === currentRoute) navigation.setAttribute('aria-current', 'page');
@@ -677,7 +595,12 @@ function renderInvites(clubs) {
   }));
 }
 
-byId('configure-form').addEventListener('submit', (event) => {
+byId('open-draft-setup').addEventListener('click', () => {
+  setMessage('draft-setup-error');
+  byId('draft-setup').showModal();
+});
+byId('close-draft-setup').addEventListener('click', () => byId('draft-setup').close());
+byId('configure-form').addEventListener('submit', async event => {
   event.preventDefault();
   const settings = [...byId('team-config').children].map((row) => ({
     id: row.dataset.club,
@@ -686,24 +609,19 @@ byId('configure-form').addEventListener('submit', (event) => {
     position: Number(row.querySelector('[name=position]').value),
   }));
   if (settings.some(({ name }) => !name) || new Set(settings.map(({ position }) => position)).size !== settings.length) {
-    setMessage('request-error', 'Enter team names and use each draft position once.');
+    setMessage('draft-setup-error', 'Enter team names and use each draft position once.');
     return;
   }
-  return perform('configure', { clubs: settings.map(({ id, name, division }) => ({ id, name, division })),
+  const saved = await perform('configure', { clubs: settings.map(({ id, name, division }) => ({ id, name, division })),
     order: settings.slice().sort((a, b) => a.position - b.position).map(({ id }) => id) }, 'Draft order saved.');
-});
-byId('mii-form').addEventListener('submit', (event) => {
-  event.preventDefault();
-  const assignments = Object.fromEntries([...byId('mii-list').querySelectorAll('select')]
-    .filter(field => field.value).map(field => [field.name, field.value]));
-  return perform('assign-miis', { assignments }, 'File 1 Mii assignments saved.');
+  if (saved) byId('draft-setup').close();
+  else setMessage('draft-setup-error', byId('request-error').textContent);
 });
 byId('division-form').addEventListener('submit', (event) => {
   event.preventDefault();
   return perform('finalize-setup', { clubs: divisionSelections() }, 'Divisions saved. The schedule is ready.');
 });
 byId('reload-miis').addEventListener('click', () => perform('refresh-miis', {}, 'The local runner will refresh the File 1 avatar list when connected.'));
-byId('catalog-search').addEventListener('input', renderCatalog);
 byId('undo-pick').addEventListener('click', () => perform('undo', { expectedPick: state.draft.picks.length }, 'Last pick removed.'));
 byId('stats-scope').addEventListener('change', renderPlayerStats);
 byId('stats-type').addEventListener('change', renderPlayerStats);
@@ -716,7 +634,9 @@ try {
   if (identity?.role !== 'commissioner') throw new Error('Sign in with a commissioner account to open this dashboard.');
   const initial = await fetchJson('/state');
   const firstState = initial.state || initial;
-  portrait = await loadPortraits();
+  const chemistryData = fetch('/data/chemistry.json').then(response => response.ok ? response.json() : null).catch(() => null);
+  const [portrait, chemistry] = await Promise.all([loadPortraits(), chemistryData]);
+  draftBoard = createOfficialDraftBoard({ chemistry, getState: () => state, perform, portrait });
   applyState(firstState);
   document.querySelector('.view-nav').hidden = false;
   route();

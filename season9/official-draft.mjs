@@ -1,4 +1,5 @@
 import { ROSTER_SIZE, chemistryWithRoster } from '../scripts/mock-draft.mjs';
+import { MAX_MIIS_PER_TEAM } from '../scripts/season9-rules.mjs';
 
 const nameForChemistry = player => player.draftSlotName ?? player.name;
 
@@ -7,12 +8,8 @@ export function availableDraftPlayers(state, chemistry, query = '', filter = 'al
   const current = clubs.find(({ id }) => id === draft.currentClubId);
   if (!current || draft.complete) return { all: [], options: [] };
   const chosen = new Set(draft.picks.map(({ playerId }) => playerId));
-  const available = catalog.filter(({ id }) => !chosen.has(id));
-  const hasCaptain = current.roster.some(({ captain }) => captain);
-  const missingCaptains = clubs.filter(club => !club.roster.some(({ captain }) => captain)).length;
-  const captainRequired = !hasCaptain && current.roster.length === ROSTER_SIZE - 1;
-  const reserveCaptains = hasCaptain && available.filter(({ captain }) => captain).length <= missingCaptains;
-  const all = available.filter(({ captain }) => (!captainRequired || captain) && (!reserveCaptains || !captain));
+  const needsBuiltIn = current.roster.filter(({ mii }) => mii).length >= MAX_MIIS_PER_TEAM;
+  const all = catalog.filter(({ id, mii }) => !chosen.has(id) && !(needsBuiltIn && mii));
   const roster = current.roster.map(nameForChemistry);
   const needle = query.trim().toLowerCase();
   const options = all.filter(player => player.name.toLowerCase().includes(needle))
@@ -20,7 +17,7 @@ export function availableDraftPlayers(state, chemistry, query = '', filter = 'al
     .filter(({ links }) => filter === 'all' || links[filter]?.length > 0)
     .sort((a, b) => (b.links.good.length - b.links.bad.length) - (a.links.good.length - a.links.bad.length)
       || a.player.name.localeCompare(b.player.name));
-  return { all, captainRequired, options };
+  return { all, needsBuiltIn, options };
 }
 
 export function orderedMiiPicks({ draft, catalog, setup }) {
@@ -103,13 +100,13 @@ export function createOfficialDraftBoard({ chemistry, getState, perform, portrai
       board.replaceChildren();
       return;
     }
-    const { all, captainRequired, options } = availableDraftPlayers(state, chemistry, search.value, chemistryFilter.value);
+    const { all, needsBuiltIn, options } = availableDraftPlayers(state, chemistry, search.value, chemistryFilter.value);
     available.textContent = `${options.length} of ${all.length} available players`;
-    note.textContent = captainRequired ? `${current.name} needs a captain for the last roster spot.`
+    note.textContent = needsBuiltIn ? `${current.name} already has ${MAX_MIIS_PER_TEAM} Miis. Choose any built-in character.`
       : !chemistry ? 'Chemistry is temporarily unavailable.'
         : current.roster.length ? `Chemistry is based on ${current.name}’s current roster.` : `Choose a player for ${current.name}.`;
     board.replaceChildren(...(options.length ? options.map(({ player, links }) => playerCard(player, {
-      label: `Draft ${player.name} for ${current.name}`, tagline: player.captain ? 'Captain' : player.mii ? 'Mii slot' : '',
+      label: `Draft ${player.name} for ${current.name}`, tagline: player.mii ? 'Mii slot' : '',
       links, roster: current.roster,
       action: async event => {
         const index = [...board.querySelectorAll('button')].indexOf(event.currentTarget);

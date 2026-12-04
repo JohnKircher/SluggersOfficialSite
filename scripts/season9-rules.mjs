@@ -1,5 +1,6 @@
 export const POINT_BUDGET = 30;
 export const CHANGE_BUDGET = 2;
+export const MAX_MIIS_PER_TEAM = 8;
 
 export const STAT_RULES = Object.freeze({
   fielding: { label: 'Fielding', max: 150, multiplier: 1 },

@@ -1,6 +1,6 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { resolveStadium } from '../../scripts/season9-rules.mjs';
-import { applyAction, migrateMiiDraft, miiDraftQueue, MiiDraftMigrationError, newSeason, refreshMiiInventory } from './season9-model.mjs';
+import { applyAction, canResetDraft, migrateMiiDraft, miiDraftQueue, MiiDraftMigrationError, newSeason, refreshMiiInventory } from './season9-model.mjs';
 
 const SEASON_ID = 'season-9';
 const STATE_KEY = SEASON_ID;
@@ -212,6 +212,13 @@ function applyWorkspaceAction(state, identity, form, now) {
   requireCommissioner(identity);
   if (['pick', 'undo'].includes(form.action) && form.expectedPick != null && form.expectedPick !== state.draft.picks.length) {
     throw new HttpError(409, 'The draft changed. Reload before saving this pick.');
+  }
+  if (form.action === 'reset-draft') {
+    if (!Number.isInteger(form.expectedPick) || form.expectedPick !== state.draft.picks.length) {
+      throw new HttpError(409, 'The draft changed. Reload before resetting it.');
+    }
+    if (!canResetDraft(state)) throw new HttpError(409, 'A finalized draft or a season with matches cannot be reset.');
+    return checkedAction(state, form);
   }
   if (COMMISSIONER_ACTIONS.has(form.action)) {
     if (['reschedule', 'move'].includes(form.action) && findFixture(state, form.matchId).locked) {
@@ -446,6 +453,13 @@ export function createSeasonWorkspace({ openStore, adminSecret, runnerToken, rea
       }
       if (method === 'POST' && route === '/actions') {
         const form = await json(request);
+        if (form.action === 'reset-draft') {
+          const { data } = await readRecord(store);
+          requireCommissioner(identityFor(data, token, time, adminBinding));
+          const snapshot = await readResults();
+          if (snapshot && !Array.isArray(snapshot.matches)) throw new Error('Could not verify the official results.');
+          if (snapshot?.matches.length) throw new HttpError(409, 'A season with official results cannot be reset.');
+        }
         const state = await update(store, record => {
           const identity = identityFor(record, token, time, adminBinding);
           record.season = applyWorkspaceAction(record.season, identity, form, time);

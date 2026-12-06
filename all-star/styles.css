@@ -62,6 +62,7 @@
 .as-player-tile small { color: var(--as-muted); }
 .as-player-tile button { width: 100%; margin-top: .2rem; }
 .as-player-name { display: inline-flex; align-items: center; gap: .45rem; vertical-align: middle; }
+.as-roster .as-player-name { max-width: 100%; overflow-wrap: anywhere; }
 .all-star .player-face { display: inline-grid; place-items: center; flex: none; width: 1.8rem; height: 1.8rem; overflow: hidden; border-radius: .35rem; background: #303543; }
 .all-star .player-face img { width: 100%; height: 100%; object-fit: contain; }
 .as-shell .portrait-picker-trigger { justify-content: start; text-align: left; }
@@ -99,4 +100,7 @@
   .as-games, .as-form-columns { grid-template-columns: minmax(0, 1fr); }
   .as-order, .as-edit-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .as-pool { grid-template-columns: repeat(auto-fill, minmax(min(6.4rem, 100%), 1fr)); }
+}
+@media (max-width: 360px) {
+  .as-rosters { grid-template-columns: minmax(0, 1fr); }
 }

@@ -92,6 +92,16 @@ test('refuse anonymous, preview, and changed test data before writing', async ()
   assert.equal(sample.records.size, 4);
 });
 
+test('recognize exact UTC game times and reject a different microsecond', async () => {
+  const sample = setup();
+  const [first, second] = sample.records.get('league-results/season/season-9').data.snapshot.matches;
+  first.playedAt = '2026-12-04T20:19:00.900673Z';
+  second.playedAt = '2026-12-05T02:02:27.847015+00:00';
+  assert.equal((await sample.run()).status, 409);
+  second.playedAt = '2026-12-05T02:02:27.847014+00:00';
+  assert.equal((await sample.run()).status, 200);
+});
+
 test('restore the draft if a concurrent results change blocks the reset', async () => {
   const sample = setup();
   sample.changeResults();

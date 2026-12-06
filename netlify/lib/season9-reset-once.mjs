@@ -4,8 +4,8 @@ import { isDeepStrictEqual } from 'node:util';
 const season = 'season-9';
 const resultsKey = 'season/season-9';
 const expectedMatches = new Map([
-  ['s9-01', { playedAt: '2026-12-04T15:19:00.900673-05:00', away: 8, home: 4 }],
-  ['s9-02', { playedAt: '2026-12-04T21:02:27.847014-05:00', away: 15, home: 6 }],
+  ['s9-01', { playedAt: '2026-12-04T20:19:00.900673+00:00', away: 8, home: 4 }],
+  ['s9-02', { playedAt: '2026-12-05T02:02:27.847014+00:00', away: 15, home: 6 }],
 ]);
 
 class ResetError extends Error {
@@ -31,9 +31,16 @@ function read(store, key) {
   return store.getWithMetadata(key, { consistency: 'strong', type: 'json' });
 }
 
+function timestampMicros(value) {
+  const parts = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d{1,6}))?(Z|[+-]\d{2}:\d{2})$/.exec(value ?? '');
+  if (!parts) return null;
+  const secondMillis = Date.parse(parts[1] + parts[3]);
+  return Number.isFinite(secondMillis) ? BigInt(secondMillis) * 1000n + BigInt((parts[2] ?? '').padEnd(6, '0')) : null;
+}
+
 function sameTestMatch(match) {
   const expected = expectedMatches.get(match?.matchId);
-  return !!expected && match.playedAt === expected.playedAt && match.teams?.length === 2
+  return !!expected && timestampMicros(match.playedAt) === timestampMicros(expected.playedAt) && match.teams?.length === 2
     && match.teams.find(team => team.side === 'home')?.score === expected.home
     && match.teams.find(team => team.side === 'away')?.score === expected.away;
 }

@@ -81,7 +81,7 @@ function portrait(row) {
   return face;
 }
 
-const playerName = row => el('span', 'as-player-name', portrait(row), nameOf(row));
+const playerName = row => el('span', 'as-player-name', portrait(row), el('span', '', nameOf(row)));
 
 function feedback(text, error = false) {
   const message = byId('as-feedback');

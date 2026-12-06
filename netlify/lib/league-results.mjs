@@ -203,6 +203,8 @@ async function readRevision(store, key) {
   return store.getWithMetadata(key, { type: 'json', consistency: 'strong' });
 }
 
+export { validate as validateResultSnapshot, retainsHistory as retainsResultHistory };
+
 async function writeRevision(store, key, incoming) {
   let current;
   for (let attempt = 0; attempt < 3; attempt++) {

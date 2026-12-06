@@ -1,0 +1,272 @@
+[
+  {
+    "rank": 1,
+    "name": "Bowser",
+    "id": "bowser",
+    "mii": false,
+    "role": "Two-way",
+    "tag": "26 MVPs · 14 playoff MVPs",
+    "art": "/assets/images/Bowser.PNG"
+  },
+  {
+    "rank": 2,
+    "name": "Donkey Kong",
+    "id": "donkey-kong",
+    "mii": false,
+    "role": "Two-way",
+    "tag": "16 HR · 30⅓ IP in S8",
+    "art": "/assets/images/Donkey Kong.PNG"
+  },
+  {
+    "rank": 3,
+    "name": "Petey Piranha",
+    "id": "petey-piranha",
+    "mii": false,
+    "role": "Hitter",
+    "tag": "106 career home runs",
+    "art": "/assets/images/Petey Piranha.PNG"
+  },
+  {
+    "rank": 4,
+    "name": "Fire Bro",
+    "id": "fire-bro",
+    "mii": false,
+    "role": "Hitter",
+    "tag": "2.564 OPS · 14 HR in S8",
+    "art": "/assets/images/Fire Bro.PNG"
+  },
+  {
+    "rank": 5,
+    "name": "King K. Rool",
+    "id": "king-k-rool",
+    "mii": false,
+    "role": "Hitter",
+    "tag": "18 HR in Season 8",
+    "art": "/assets/images/King K Rool.PNG"
+  },
+  {
+    "rank": 6,
+    "name": "Blue Pianta",
+    "id": "pianta",
+    "mii": false,
+    "role": "Two-way",
+    "tag": "38 RBI in Season 8",
+    "art": "/assets/images/Pianta.PNG"
+  },
+  {
+    "rank": 7,
+    "name": "Yellow Pianta",
+    "id": "yellow-pianta",
+    "mii": false,
+    "role": "Hitter",
+    "tag": "16 HR · 37 RBI in S8",
+    "art": "/assets/images/Yellow Pianta.PNG"
+  },
+  {
+    "rank": 8,
+    "name": "Boomerang Bro",
+    "id": "boomerang-bro",
+    "mii": false,
+    "role": "Hitter",
+    "tag": "2.333 OPS · 14 HR in S8",
+    "art": "/assets/images/Boomerang Bro.PNG"
+  },
+  {
+    "rank": 9,
+    "name": "Hammer Bro",
+    "id": "hammer-bro",
+    "mii": false,
+    "role": "Hitter",
+    "tag": "71 career home runs",
+    "art": "/assets/images/Hammer Bro.PNG"
+  },
+  {
+    "rank": 10,
+    "name": "Red Pianta",
+    "id": "red-pianta",
+    "mii": false,
+    "role": "Two-way",
+    "tag": "7 HR · 24 RBI in S8",
+    "art": "/assets/images/Red Pianta.PNG"
+  },
+  {
+    "rank": 11,
+    "name": "Funky Kong",
+    "id": "funky-kong",
+    "mii": false,
+    "role": "Two-way",
+    "tag": "50 HR · 4 championships",
+    "art": "/assets/images/Funky Kong.PNG"
+  },
+  {
+    "rank": 12,
+    "name": "Birdo",
+    "id": "birdo",
+    "mii": false,
+    "role": "Two-way",
+    "tag": "180 hits · 3 playoff MVPs",
+    "art": "/assets/images/Birdo.PNG"
+  },
+  {
+    "rank": 13,
+    "name": "Red Kritter",
+    "id": "red-kritter",
+    "mii": false,
+    "role": "Hitter",
+    "tag": "10 MVPs · 44 career HR",
+    "art": "/assets/images/Red Kritter.PNG"
+  },
+  {
+    "rank": 14,
+    "name": "Brown Kritter",
+    "id": "brown-kritter",
+    "mii": false,
+    "role": "Hitter",
+    "tag": "15 MVPs · 53 career HR",
+    "art": "/assets/images/Brown Kritter.PNG"
+  },
+  {
+    "rank": 15,
+    "name": "Unc",
+    "id": "unc",
+    "mii": true,
+    "role": "Hitter",
+    "tag": "12 MVPs · 7 playoff MVPs",
+    "art": "/assets/images/unc.jpg"
+  },
+  {
+    "rank": 16,
+    "name": "Kritter",
+    "id": "kritter",
+    "mii": false,
+    "role": "Hitter",
+    "tag": "50 career home runs",
+    "art": "/assets/images/Kritter.PNG"
+  },
+  {
+    "rank": 17,
+    "name": "Blue Kritter",
+    "id": "blue-kritter",
+    "mii": false,
+    "role": "Hitter",
+    "tag": "8 HR in Season 8",
+    "art": "/assets/images/Blue Kritter.PNG"
+  },
+  {
+    "rank": 18,
+    "name": "Daisy",
+    "id": "daisy",
+    "mii": false,
+    "role": "Pitcher",
+    "tag": "6.50 ERA · 204⅔ IP*",
+    "art": "/assets/images/Daisy.PNG"
+  },
+  {
+    "rank": 19,
+    "name": "Green Dry Bones",
+    "id": "green-dry-bones",
+    "mii": false,
+    "role": "Hitter",
+    "tag": "1.733 OPS · 6 HR in S8",
+    "art": "/assets/images/Green Dry Bones.PNG"
+  },
+  {
+    "rank": 20,
+    "name": "Dark Bones",
+    "id": "dark-bones",
+    "mii": false,
+    "role": "Two-way",
+    "tag": "214 career hits",
+    "art": "/assets/images/Dark Bones.PNG"
+  },
+  {
+    "rank": 21,
+    "name": "Wario",
+    "id": "wario",
+    "mii": false,
+    "role": "Two-way",
+    "tag": "25 HR · 154⅔ career IP*",
+    "art": "/assets/images/Wario.PNG"
+  },
+  {
+    "rank": 22,
+    "name": "Dry Bones",
+    "id": "dry-bones",
+    "mii": false,
+    "role": "Two-way",
+    "tag": "19 IP · 7.00 ERA in S8",
+    "art": "/assets/images/Dry Bones.PNG"
+  },
+  {
+    "rank": 23,
+    "name": "King Boo",
+    "id": "king-boo",
+    "mii": false,
+    "role": "Hitter",
+    "tag": "44 HR · 121 career RBI",
+    "art": "/assets/images/King Boo.PNG"
+  },
+  {
+    "rank": 24,
+    "name": "Diminutive",
+    "id": "diminutive",
+    "mii": true,
+    "role": "Pitcher",
+    "tag": "4.69 ERA · .388 BAA in S8",
+    "art": "/assets/images/diminutive.jpg"
+  },
+  {
+    "rank": 25,
+    "name": "Wiggler",
+    "id": "wiggler",
+    "mii": false,
+    "role": "Hitter",
+    "tag": "205 career hits",
+    "art": "/assets/images/Wiggler.PNG"
+  },
+  {
+    "rank": 26,
+    "name": "Blue Dry Bones",
+    "id": "blue-dry-bones",
+    "mii": false,
+    "role": "Utility",
+    "tag": "195 hits · 3 playoff MVPs",
+    "art": "/assets/images/Blue Dry Bones.PNG"
+  },
+  {
+    "rank": 27,
+    "name": "Carby",
+    "id": "carby",
+    "mii": true,
+    "role": "Two-way",
+    "tag": "1.395 OPS · 5.78 ERA in S8",
+    "art": "/assets/images/carby.jpg"
+  },
+  {
+    "rank": 28,
+    "name": "Ghandi",
+    "id": "ghandi",
+    "mii": true,
+    "role": "Pitcher",
+    "tag": "4.20 ERA · .425 BAA in S8",
+    "art": "/assets/images/ghandi.jpg"
+  },
+  {
+    "rank": 29,
+    "name": "Badlands",
+    "id": "badlands",
+    "mii": true,
+    "role": "Hitter",
+    "tag": "5 HR · 16 RBI in S8",
+    "art": "/assets/images/Badlands.jpg"
+  },
+  {
+    "rank": 30,
+    "name": "Trinity",
+    "id": "trinity",
+    "mii": true,
+    "role": "Pitcher",
+    "tag": "4.98 ERA · 91⅓ IP*",
+    "art": "/assets/images/Trinity.jpg"
+  }
+]

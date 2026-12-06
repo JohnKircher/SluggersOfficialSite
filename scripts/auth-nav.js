@@ -3,6 +3,16 @@ function setupSiteNavigation() {
     const links = nav.querySelector(".nav-content > .nav-links");
     if (!links || links.previousElementSibling?.classList.contains("nav-toggle")) continue;
 
+    const currentSeason = links.querySelector('a[href="season.html"], a[href="/season.html"]');
+    if (currentSeason && !links.querySelector('a[href="/all-star/"]')) {
+      const item = document.createElement("li");
+      const allStars = document.createElement("a");
+      allStars.href = "/all-star/";
+      allStars.textContent = "⭐ All-Star Series";
+      item.append(allStars);
+      currentSeason.parentElement.after(item);
+    }
+
     links.id ||= "site-navigation";
     links.querySelector("a.active")?.setAttribute("aria-current", "page");
     const toggle = document.createElement("button");

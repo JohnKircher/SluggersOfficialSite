@@ -1,0 +1,471 @@
+import { POSITIONS, STAT_RULES, CLASSES, TRAJECTORIES } from '/scripts/season9-rules.mjs';
+import { closePortraitPicker, enhancePortraitSelect } from '/season9/portraits.mjs';
+
+const api = '/api/all-star';
+const localRunner = 'http://127.0.0.1:8797/';
+const byId = id => document.getElementById(id);
+const descriptions = {
+  'pending-draft': 'Draft pending', upcoming: 'Setup needed', ready: 'Lineups ready',
+  queued: 'Queued', running: 'Runner connected', final: 'Final', 'not-needed': 'Series clinched',
+};
+const positions = ['Pitcher', 'Catcher', 'First base', 'Second base', 'Third base', 'Shortstop', 'Left field', 'Center field', 'Right field'];
+const totals = {
+  batting: [['G', 'games'], ['PA', 'pa'], ['AB', 'ab'], ['H', 'hits'], ['HR', 'homeRuns'], ['R', 'runs'], ['RBI', 'rbi'], ['AVG', 'avg', 3], ['OBP', 'obp', 3], ['SLG', 'slg', 3]],
+  pitching: [['G', 'games'], ['IP', 'innings'], ['BF', 'battersFaced'], ['H', 'hitsAllowed'], ['ER', 'earnedRuns'], ['BB', 'walks'], ['SO', 'strikeouts'], ['ERA', 'era', 2], ['BAA', 'baa', 3], ['WHIP', 'whip', 2]],
+};
+const boxColumns = {
+  batting: [['PA', 'Plate Appearances'], ['AB', 'At-Bats'], ['H', 'Hits'], ['2B', 'Doubles'], ['3B', 'Triples'], ['HR', 'Home Runs'], ['R', 'Runs'], ['RBI', 'RBI'], ['BB', 'Walks'], ['SO', 'Strikeouts']],
+  pitching: [['BF', 'Batters Faced'], ['H', 'Hits Allowed'], ['R', 'Runs Allowed'], ['ER', 'Earned Runs'], ['BB', 'Walks'], ['SO', 'Strikeouts']],
+};
+
+let state;
+let commissioner = false;
+let selectedGame;
+let selectedSide = 'away';
+let statsMode = 'batting';
+let polling = false;
+let busy = false;
+let dirty = false;
+let signature = '';
+
+function el(tag, css, ...children) {
+  const node = document.createElement(tag);
+  if (css) node.className = css;
+  node.append(...children.filter(child => child !== null && child !== undefined));
+  return node;
+}
+
+function button(text, action, css = '') {
+  const node = el('button', css, text);
+  node.type = 'button';
+  if (action) node.addEventListener('click', action);
+  return node;
+}
+
+function select(options, value, label) {
+  const node = el('select', '');
+  node.setAttribute('aria-label', label);
+  for (const [id, name] of options) {
+    const option = el('option', '', name);
+    option.value = id;
+    node.append(option);
+  }
+  if (value != null) node.value = value;
+  return node;
+}
+
+const label = (title, input) => el('label', '', el('span', '', title), input);
+const nameOf = row => row.displayName ?? row.name ?? row.playerId ?? 'Player';
+const team = id => state.teams.find(row => row.id === id);
+const player = id => state.pool.find(row => row.id === id);
+const playerId = row => typeof row === 'string' ? row : row?.id ?? row?.playerId;
+const format = (value, digits) => value == null ? '—' : digits === undefined ? String(value) : Number(value).toFixed(digits);
+const innings = row => Number.isInteger(row.outs) ? `${Math.floor(row.outs / 3)}.${row.outs % 3}` : format(row.innings);
+
+function portrait(row) {
+  if (!row) return null;
+  const display = nameOf(row);
+  const art = player(row.id ?? row.playerId)?.art ?? row.art;
+  const face = el('span', 'player-face', display[0] ?? '?');
+  face.setAttribute('aria-hidden', 'true');
+  if (typeof art === 'string' && /^\/?assets\/(?:images|draftimages)\//.test(art)) {
+    const image = el('img');
+    image.alt = '';
+    image.src = '/' + art.replace(/^\//, '');
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    image.addEventListener('error', () => image.remove(), { once: true });
+    face.replaceChildren(image);
+    image.addEventListener('error', () => { face.textContent = display[0] ?? '?'; }, { once: true });
+  }
+  return face;
+}
+
+const playerName = row => el('span', 'as-player-name', portrait(row), nameOf(row));
+
+function feedback(text, error = false) {
+  const message = byId('as-feedback');
+  message.textContent = text;
+  message.dataset.error = error;
+  message.hidden = !text;
+}
+
+async function request(path, payload) {
+  const response = await fetch(api + path, payload === undefined ? { cache: 'no-store' } : {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw Object.assign(new Error(data.error ?? `Request failed (${response.status}).`), { status: response.status });
+  return data;
+}
+
+async function perform(action, fields, message) {
+  if (busy) return false;
+  busy = true;
+  feedback('');
+  try {
+    const response = await request('/actions', { action, ...fields });
+    dirty = false;
+    applyState(response.state ?? await request('/state'), true);
+    feedback(message);
+    return true;
+  } catch (error) {
+    feedback(error.message, true);
+    return false;
+  } finally {
+    busy = false;
+  }
+}
+
+function table(headings, rows, description) {
+  const header = el('tr', '', ...headings.map(heading => {
+    const th = el('th', '', heading);
+    th.scope = 'col';
+    return th;
+  }));
+  const body = el('tbody', '', ...rows.map(row => el('tr', '', ...row.map(value => el('td', '', value)))));
+  const grid = el('table', 'as-table', el('thead', '', header), body);
+  grid.setAttribute('aria-label', description);
+  const scroller = el('div', 'as-table-wrap', grid);
+  scroller.tabIndex = 0;
+  scroller.setAttribute('role', 'region');
+  scroller.setAttribute('aria-label', description);
+  return scroller;
+}
+
+function boxScore(game, open) {
+  const match = game.result;
+  const clubs = [...match.teams].sort((a, b) => a.side === b.side ? 0 : a.side === 'away' ? -1 : 1);
+  const highest = Math.max(0, ...clubs.map(club => (club.inningRuns ?? []).length));
+  const headings = ['Team', ...Array.from({ length: highest }, (_, i) => i + 1), 'Final'];
+  const lines = clubs.map(club => [club.displayName ?? club.name, ...Array.from({ length: highest }, (_, i) => format(club.inningRuns?.[i])), club.score]);
+  const details = el('details', 'as-box', el('summary', '', `Game ${game.number} box score`), table(headings, lines, 'Runs by inning'));
+  details.dataset.gameBox = game.id;
+  details.open = open;
+  if (match.mvp) details.append(el('p', 'as-muted', `★ MVP · ${match.mvp.name}`));
+  for (const club of clubs) {
+    const name = club.displayName ?? club.name;
+    for (const mode of ['batting', 'pitching']) {
+      const rows = club[mode] ?? [];
+      if (!rows.length) continue;
+      const columns = boxColumns[mode];
+      const prefix = mode === 'batting' ? ['Pos'] : ['IP'];
+      details.append(el('h4', '', `${name} ${mode}`), table(['Player', ...prefix, ...columns.map(([heading]) => heading)],
+        rows.map(row => [playerName(row), mode === 'batting' ? (row.positions ?? []).join(', ') : innings(row),
+          ...columns.map(([, key]) => format(row.counts?.[key]))]), `${name} ${mode}`));
+    }
+  }
+  return details;
+}
+
+function renderSeries() {
+  const winner = team(state.winnerId);
+  byId('as-score').replaceChildren(...state.teams.map(club => {
+    const wins = state.standings?.find(row => row.id === club.id)?.wins ?? 0;
+    return el('div', `as-${club.id}`, el('span', '', club.name), el('strong', '', String(wins)), el('small', 'as-muted', wins === 1 ? 'win' : 'wins'));
+  }));
+  byId('as-series-status').textContent = winner ? `${winner.name} wins the series` : 'First to two wins';
+  const target = byId('as-games');
+  const expanded = new Set([...target.querySelectorAll('details[open]')].map(item => item.dataset.gameBox));
+  const cards = state.games.map(game => {
+    const status = descriptions[game.status] ?? game.status;
+    const name = side => team(game[`${side}Id`])?.name ?? side;
+    const score = side => format(game.result?.teams.find(club => club.side === side)?.score);
+    const match = el('div', 'as-matchup', el('span', '', name('away')), el('strong', '', score('away')),
+      el('span', '', name('home')), el('strong', '', score('home')));
+    return el('article', 'as-game', el('div', 'as-heading', el('h3', '', `Game ${game.number}`), el('span', 'as-pill', status)), match,
+      game.result?.mvp ? el('span', 'as-muted', `★ ${game.result.mvp.name}`) : null,
+      game.result ? button('View box score', () => {
+        const details = target.querySelector(`[data-game-box="${game.id}"]`);
+        details.open = true;
+        details.querySelector('summary').focus();
+      }) : null);
+  });
+  const scores = state.games.filter(game => game.result).map(game => boxScore(game, expanded.has(game.id)));
+  target.replaceChildren(...cards, ...scores);
+}
+
+function renderDraft() {
+  const { draft } = state;
+  const current = team(draft.currentTeamId);
+  byId('as-draft-status').textContent = draft.complete ? 'Draft complete' : `Pick ${draft.picks.length + 1} of 18 · ${current?.name ?? 'Waiting'}`;
+  byId('as-rosters').replaceChildren(...state.teams.map(club => {
+    const roster = club.roster ?? [];
+    return el('article', `as-panel as-roster as-${club.id}`, el('h3', '', club.name),
+      el('p', 'as-muted', `${club.captain} (captain) · ${club.members.filter(name => name !== club.captain).join(' · ')}`),
+      el('p', 'as-muted', `${roster.length} / 9 drafted`), roster.length ? el('ol', '', ...roster.map(entry => {
+        const row = player(playerId(entry)) ?? entry;
+        return el('li', '', playerName(row));
+      })) : null);
+  }));
+  const controls = byId('as-draft-controls');
+  controls.replaceChildren();
+  if (commissioner && draft.picks.length && state.games.every(game => ['pending-draft', 'upcoming'].includes(game.status))) {
+    controls.append(button('Undo last pick', () => perform('undo', { expectedPick: draft.picks.length }, 'Last pick removed.')));
+  }
+  renderPool();
+}
+
+function renderPool() {
+  if (!state) return;
+  const search = byId('as-search').value.trim().toLowerCase();
+  const list = state.pool.filter(row => row.name.toLowerCase().includes(search));
+  const picks = new Map(state.draft.picks.map(pick => [pick.playerId, pick.teamId]));
+  byId('as-pool').replaceChildren(...list.map(row => {
+    const drafted = team(picks.get(row.id));
+    const caption = drafted?.name ?? row.role;
+    const item = el('article', `as-player-tile${drafted ? ` is-picked as-${drafted.id}` : ''}`,
+      portrait(row), el('strong', '', row.name), el('small', '', caption), row.tag ? el('small', '', row.tag) : null);
+    if (commissioner && !drafted && !state.draft.complete) item.append(button('Draft', () =>
+      perform('pick', { playerId: row.id, expectedPick: state.draft.picks.length }, `${row.name} drafted.`), 'as-primary'));
+    return item;
+  }));
+  if (!list.length) byId('as-pool').append(el('p', 'as-muted', 'No players match that search.'));
+}
+
+function renderStats() {
+  const rows = state?.stats?.[statsMode] ?? [];
+  const columns = totals[statsMode];
+  byId('as-stats').replaceChildren(rows.length ? table(['Player', ...columns.map(([heading]) => heading)], rows.map(row =>
+    [playerName(row), ...columns.map(([, key, digits]) => key === 'innings' ? innings(row) : format(row[key], digits))]), `All-Star ${statsMode} totals`)
+    : el('p', 'as-panel as-muted', 'Player totals will appear after the first game.'));
+}
+
+function choosePlayer(roster, title, value, { optional = false } = {}) {
+  const field = select([...(optional ? [['', 'Unused']] : []), ...roster.map(row => [row.id, row.name])], value, title);
+  const wrapper = label(title, field);
+  enhancePortraitSelect(field, title, id => portrait(player(id)));
+  return { field, wrapper };
+}
+
+function orderFields(roster, heading, names, values) {
+  const fields = names.map((name, index) => choosePlayer(roster, name, values[index]));
+  for (const current of fields) {
+    current.field.addEventListener('focus', () => { current.field.dataset.previous = current.field.value; });
+    current.field.dataset.previous = current.field.value;
+    current.field.addEventListener('change', () => {
+      if (current.field.value === current.field.dataset.previous) return;
+      const twin = fields.find(row => row !== current && row.field.value === current.field.value);
+      if (twin) {
+        twin.field.value = current.field.dataset.previous;
+        twin.field.dataset.previous = twin.field.value;
+        twin.field.dispatchEvent(new Event('change'));
+      }
+      current.field.dataset.previous = current.field.value;
+    });
+  }
+  return { fieldset: el('fieldset', '', el('legend', '', heading), el('div', 'as-order', ...fields.map(row => row.wrapper))),
+    values: () => fields.map(row => row.field.value) };
+}
+
+function changeFields(roster, type, saved) {
+  const fields = Array.from({ length: 2 }, (_, index) => {
+    const previous = saved.filter(row => row.kind === type)[index];
+    const who = choosePlayer(roster, `${type} change ${index + 1}`, previous?.playerId ?? '', { optional: true });
+    const choices = type === 'class' ? Object.entries(CLASSES) : TRAJECTORIES.map(value => [value, value[0].toUpperCase() + value.slice(1)]);
+    const value = select(choices, previous?.value, `${type} value ${index + 1}`);
+    return { who, value };
+  });
+  return { fieldset: el('fieldset', '', el('legend', '', type === 'class' ? 'Class changes' : 'Trajectory changes'),
+    ...fields.map(({ who, value }) => el('div', 'as-form-columns', who.wrapper, label('New value', value)))),
+    values: () => fields.filter(({ who }) => who.field.value).map(({ who, value }) =>
+      ({ playerId: who.field.value, kind: type, value: type === 'class' ? Number(value.value) : value.value })) };
+}
+
+function lineupEditor(game, club) {
+  const roster = club.roster.map(entry => player(playerId(entry)) ?? entry);
+  const current = game.submissions?.[selectedSide];
+  const batting = current?.battingOrder ?? roster.map(row => row.id);
+  const fielded = POSITIONS.map((position, index) => current?.lineup.find(row => row.position === position)?.id ?? roster[index].id);
+  const fielding = orderFields(roster, 'Fielding positions', POSITIONS.map((position, i) => `${position} · ${positions[i]}`), fielded);
+  const bat = orderFields(roster, 'Batting order', batting.map((_, i) => `Batter ${i + 1}`), batting);
+  const relief = orderFields(roster, 'Pitching order', batting.map((_, i) => `Pitching priority ${i + 1}`), current?.pitchingOrder ?? batting);
+  const stars = Array.from({ length: 3 }, (_, i) => choosePlayer(roster, `Star boost ${i + 1}`, current?.starPlayerIds?.[i] ?? '', { optional: true }));
+  const star = el('fieldset', '', el('legend', '', 'Star boosts'), el('p', 'as-muted', 'Assign up to three boosts. Pick a player again to stack another Star.'), el('div', 'as-order', ...stars.map(row => row.wrapper)));
+  const classes = changeFields(roster, 'class', current?.changes ?? []);
+  const trajectories = changeFields(roster, 'trajectory', current?.changes ?? []);
+  const rows = [];
+  const statArea = el('div', 'as-admin-stack');
+  const pointsLeft = el('output');
+  const updatePoints = () => {
+    const spent = rows.reduce((sum, row) => sum + Number(row.points.value || 0), 0);
+    pointsLeft.textContent = spent <= 60 ? `${60 - spent} points left` : `${spent - 60} points over budget`;
+  };
+  const addStat = (saved = {}) => {
+    if (rows.length >= 60) return;
+    const who = choosePlayer(roster, 'Player', saved.playerId);
+    const stat = select(Object.entries(STAT_RULES).map(([id, rule]) => [id, rule.label]), saved.stat, 'Stat');
+    const points = el('input');
+    Object.assign(points, { type: 'number', required: true, min: 1, max: 60, step: 1, value: saved.points ?? 1 });
+    const row = { who, stat, points };
+    const remove = button('Remove', () => {
+      rows.splice(rows.indexOf(row), 1);
+      row.node.remove();
+      dirty = true;
+      updatePoints();
+    });
+    row.node = el('div', 'as-edit-row', who.wrapper, label('Stat', stat), label('Points', points), remove);
+    rows.push(row);
+    statArea.append(row.node);
+    points.addEventListener('input', updatePoints);
+    updatePoints();
+  };
+  const stats = el('fieldset', '', el('legend', '', 'Stat adjustments'), pointsLeft,
+    el('p', 'as-muted', 'Spend up to 60 points. Contact size increases by 3 per point. Other stats increase by 1.'),
+    statArea, el('div', 'as-actions', button('Add stat adjustment', () => { addStat(); dirty = true; })));
+  (current?.statAdjustments ?? []).forEach(addStat);
+  updatePoints();
+  const save = el('button', 'as-primary', current ? 'Update lineup' : 'Save lineup');
+  save.type = 'submit';
+  const form = el('form', 'as-editor', el('p', 'as-muted', 'The P position starts. Follow the pitching order for manual relief changes.'),
+    fielding.fieldset, el('div', 'as-form-columns', bat.fieldset, relief.fieldset),
+    star, el('div', 'as-form-columns', classes.fieldset, trajectories.fieldset), stats, el('div', 'as-actions', save));
+  form.addEventListener('change', () => { dirty = true; });
+  form.addEventListener('input', () => { dirty = true; });
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const submission = {
+      side: selectedSide, lineup: fielding.values().map((id, index) => ({ id, position: POSITIONS[index] })),
+      battingOrder: bat.values(), pitchingOrder: relief.values(), starPlayerIds: stars.map(row => row.field.value).filter(Boolean),
+      statAdjustments: rows.map(({ who, stat, points }) => ({ playerId: who.field.value, stat: stat.value, points: Number(points.value) })),
+      changes: [...classes.values(), ...trajectories.values()],
+    };
+    await perform('submit', { matchId: game.id, side: selectedSide, submission }, `${club.name} lineup saved for Game ${game.number}.`);
+  });
+  return form;
+}
+
+function runnerLink() {
+  const link = el('a', 'as-button', 'Open local runner on this PC');
+  link.href = localRunner;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  return link;
+}
+
+function renderAdmin() {
+  closePortraitPicker();
+  const panel = byId('as-admin');
+  byId('as-signin').hidden = commissioner;
+  byId('as-signout').hidden = !commissioner;
+  panel.hidden = !commissioner;
+  if (!commissioner) return;
+  if (!state.draft.complete) {
+    const link = el('a', 'as-button', 'Go to the draft board');
+    link.href = '#draft';
+    panel.replaceChildren(el('div', 'as-actions', el('p', 'as-muted', 'Draft nine players for each team to open game setup.'), link));
+    return;
+  }
+  const game = state.games.find(row => row.id === selectedGame) ?? state.games.find(row => !row.result) ?? state.games[0];
+  selectedGame = game.id;
+  const club = team(game[`${selectedSide}Id`]);
+  const gameSelect = select(state.games.map(row => [row.id, `Game ${row.number} · ${descriptions[row.status] ?? row.status}`]), game.id, 'Game');
+  const sideSelect = select(['away', 'home'].map(side => [side, `${team(game[`${side}Id`]).name} (${side})`]), selectedSide, 'Team');
+  for (const selectNode of [gameSelect, sideSelect]) selectNode.addEventListener('change', () => {
+    if (dirty && !window.confirm('Discard unsaved lineup changes?')) {
+      gameSelect.value = selectedGame;
+      sideSelect.value = selectedSide;
+      return;
+    }
+    dirty = false;
+    selectedGame = gameSelect.value;
+    selectedSide = sideSelect.value;
+    renderAdmin();
+  });
+  const launch = button('Queue game', () => perform('launch', { matchId: game.id }, `Game ${game.number} queued for the local runner.`), 'as-primary');
+  launch.disabled = !game.canLaunch;
+  const controls = el('div', 'as-admin-toolbar', label('Game', gameSelect), label('Team', sideSelect), launch, runnerLink());
+  if (game.status === 'queued') controls.append(button('Remove from queue', () => perform('cancel-launch', { matchId: game.id }, 'Game removed from the queue.')));
+  const body = [controls];
+  if (['ready', 'upcoming'].includes(game.status) && club?.roster.length === 9) {
+    body.push(el('p', 'as-muted', `Saved lineups · ${['away', 'home'].map(side => `${team(game[`${side}Id`]).name}: ${game.submissions?.[side] ? 'ready' : 'pending'}`).join(' · ')}`), lineupEditor(game, club));
+  } else if (game.result) {
+    const played = game.result.teams.flatMap(row => row.lineup);
+    const mvp = select([['', 'No MVP selected'], ...played.map(row => [row.playerId, nameOf(row)])], game.result.mvp?.playerId ?? '', 'MVP');
+    const save = button('Save MVP', () => perform('mvp', { matchId: game.id, playerId: mvp.value || null }, 'MVP saved.'), 'as-primary');
+    body.push(el('div', 'as-admin-toolbar', label('Game MVP', mvp), save));
+  } else if (game.status === 'not-needed') {
+    body.push(el('p', 'as-muted', 'The series winner has already clinched.'));
+  } else {
+    body.push(el('p', 'as-muted', 'The lineups are locked for the runner.'));
+  }
+  panel.replaceChildren(el('div', 'as-admin-stack', ...body));
+}
+
+function applyState(data, force = false) {
+  const next = data.state ?? data;
+  const key = JSON.stringify(next);
+  if (!force && key === signature) return;
+  signature = key;
+  state = next;
+  byId('as-load').hidden = true;
+  renderSeries();
+  renderDraft();
+  renderStats();
+  renderAdmin();
+}
+
+async function refresh(initial = false) {
+  if (polling || busy || dirty || (!initial && document.hidden)) return;
+  polling = true;
+  try {
+    if (commissioner || initial) {
+      try {
+        const data = await request('/state');
+        if (busy || dirty) return;
+        commissioner = true;
+        applyState(data, initial);
+        return;
+      } catch (error) {
+        if (error.status !== 401 && error.status !== 403) throw error;
+        commissioner = false;
+      }
+    }
+    const data = await request('/public');
+    if (!busy && !dirty) applyState(data, initial);
+  } catch (error) {
+    if (!state) byId('as-load').textContent = `The All-Star Series could not be loaded. ${error.message}`;
+    else if (initial) feedback(error.message, true);
+  } finally {
+    polling = false;
+  }
+}
+
+byId('as-search').addEventListener('input', renderPool);
+for (const toggle of document.querySelectorAll('[data-stats]')) toggle.addEventListener('click', () => {
+  statsMode = toggle.dataset.stats;
+  for (const row of document.querySelectorAll('[data-stats]')) row.setAttribute('aria-pressed', String(row === toggle));
+  renderStats();
+});
+byId('as-signin').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (busy) return;
+  busy = true;
+  const code = event.currentTarget.elements.code;
+  try {
+    await request('/sign-in', { code: code.value });
+    code.value = '';
+    commissioner = true;
+    applyState(await request('/state'), true);
+    feedback('Signed in as commissioner.');
+  } catch (error) {
+    feedback(error.message, true);
+  } finally {
+    busy = false;
+  }
+});
+byId('as-signout').addEventListener('click', async () => {
+  if (dirty && !window.confirm('Sign out and discard unsaved lineup changes?')) return;
+  try {
+    await request('/sign-out', {});
+    dirty = false;
+    commissioner = false;
+    applyState(await request('/public'), true);
+    feedback('Signed out.');
+  } catch (error) {
+    feedback(error.message, true);
+  }
+});
+
+await refresh(true);
+window.setInterval(refresh, 5000);

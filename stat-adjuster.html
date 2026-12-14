@@ -128,10 +128,15 @@ function geckoCode06 (addr, values) {
 
 var output = document.getElementById('output');
 
-function trajectoryCode (player, value) {
-  return player.name == 'All' ? 
-    ("0862a15c " + intToHex(value, 8) + "\n00640002 00000000") :
-    ("00" + intToHex(0x62a15c + player.id * 2, 6) + " 000000" + intToHex(value, 2));
+function nativeStatCode(stat, player, value) {
+  if (player.name === 'All') {
+    // 08 format TNNNZZZZ adds 100 same-size writes spaced two bytes apart.
+    const repeat = stat.size === 1 ? '00640002' : '10640002';
+    return '08' + intToHex(stat.nativeAddress, 6) + ' ' + intToHex(value, 8)
+      + '\n' + repeat + ' 00000000';
+  }
+  const command = stat.size === 1 ? '00' : '02';
+  return command + intToHex(stat.nativeAddress + player.id * 2, 6) + ' ' + intToHex(value, 8);
 }
 
 // DETAIL — ORIGINAL GENERATOR
@@ -147,8 +152,8 @@ function generateCode () {
     if (isNaN(newVal)){
       continue;
     }
-    if (stat.offset == -0x1) {
-      out += trajectoryCode(all, newVal) + '\n';
+    if (stat.nativeAddress) {
+      out += nativeStatCode(stat, all, newVal) + '\n';
       continue;
     }
     out += "08" + intToHex(baseAddr + stat.offset, 6) + ' ';
@@ -180,8 +185,11 @@ function generateCode () {
       if(isNaN(newVal)) {
         continue;
       }
-      if (stat.offset == -0x1) {
-        out += trajectoryCode(player, newVal) + '\n';
+      if (stat.nativeAddress) {
+        const inherited = all.new[stat.offset];
+        if (newVal !== (Number.isInteger(inherited) ? inherited : player.old[stat.offset])) {
+          out += nativeStatCode(stat, player, newVal) + '\n';
+        }
         continue;
       }
       if(newVal == player.old[stat.offset]) {
@@ -211,7 +219,7 @@ function generateCode () {
   // Update the edited words - we already set the values covered by 'All' but don't want any of these codes to reset them
   for (let stat of stats) {
     var newVal = all.new[stat.offset];
-    if (isNaN(newVal)){
+    if (stat.nativeAddress || isNaN(newVal)){
       continue;
     }
     for (var player of players) {

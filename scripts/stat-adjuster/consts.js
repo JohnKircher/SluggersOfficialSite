@@ -107,8 +107,6 @@ var players = [
     {name: 'Black Mii (F)', offset: 0x806d2118, old: {}, new: {}},
 ];
 
-players.forEach((x, i) => x['id'] = i);
-
 var trajectories = "000000000100000002000000020002000200010000000001020001000001020002000000020000000200010001000100020002000200010002000100010001000100000100010001000100010100000102000200020002000200020002000200010001000100010001000001010002000100000001000100010001000100020002000201020002000200020002000200020000000000000000000200020002000200020002000200020002000200020002000200020002000200020002000200020002000200020002000000";
 
 var baseAddr = players[0].offset;
@@ -116,6 +114,9 @@ for (let player of players) {
     player.offset -= baseAddr;
 }
 var statLen = players[1].offset;
+for (let player of players) {
+    player.id = player.offset / statLen;
+}
 
 players = players.sort((a,b) => a['name'] > b['name'] ? 1 : a['name'] < b['name'] ? -1 : 0);
 
@@ -211,6 +212,7 @@ const stats = [
         offset: -0x1,
         size: 1,
         name: "hit trajectory",
+        nativeAddress: 0x8062a15c,
         low: 0,
         high: 2,
         min: 0,
@@ -221,9 +223,10 @@ const stats = [
     
     
     {
-        offset: 0x2e,
+        offset: -0x2,
         size: 2,
         name: "pitching stamina",
+        nativeAddress: 0x80628924,
         low: 0,
         high: 100,
         min: 0,
@@ -275,13 +278,26 @@ function readInt(addr, size) {
     return out;
 }
 
+// RMBE01 native max-stamina values, indexed by game character ID. The old
+// character row's +0x2e is a separate curse-ball stat.
+const stockStamina = [
+    87, 70, 90, 65, 63, 66, 60, 46, 45, 100, 98, 59, 56, 52, 43, 41,
+    62, 88, 34, 83, 55, 67, 67, 67, 42, 42, 42, 69, 33, 52, 52, 52,
+    52, 31, 31, 31, 31, 49, 20, 48, 61, 58, 56, 55, 62, 62, 62, 62,
+    44, 44, 44, 44, 69, 69, 82, 57, 85, 64, 68, 68, 68, 68, 38, 30,
+    35, 47, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 75, 75, 75,
+    75, 75, 75, 75, 75, 75, 75, 75, 75, 75, 75, 75, 75, 75, 75, 75,
+    75, 75, 75, 75, 75,
+];
+
 for (let player of players) {
     for (let stat of stats) {
-        player.old[stat.offset] = readInt(player.offset + stat.offset, stat.size);
+        const offset = stat.offset;
+        player.old[offset] = offset === -0x1
+            ? Number(trajectories.slice(player.id * 4, player.id * 4 + 2))
+            : offset === -0x2 ? stockStamina[player.id] : readInt(player.offset + offset, stat.size);
     }
 }
-
-players.forEach((x) => {x.old[-0x1] = parseInt(trajectories.substring(x.id * 4, x.id * 4 + 2))});
 
 var playersById = {};
 players.forEach(x => playersById[x['old'][9]] = x);
@@ -296,43 +312,8 @@ for (let stat of stats) {
     all.old[stat.offset] = '';
 }
 
-let chemistryOffsets = {};
-players.forEach(x => {
-    var id = x['old'][9];
-    var name = x['name'];
-    var offset = -1;
-    if (id <= 0x4c) {
-        offset = id + 0x30;
-    } else if (name.match("Red")) {
-        offset = 0x7d;
-    } else if (name.match("Orange")) {
-        offset = 0x7e;
-    } else if (name.match("Yellow")) {
-        offset = 0x7f;
-    } else if (name.match("Light Green")) {
-        offset = 0x80;
-    } else if (name.match("Green")) {
-        offset = 0x81;
-    } else if (name.match("Light Blue")) {
-        offset = 0x83;
-    } else if (name.match("Blue")) {
-        offset = 0x82;
-    } else if (name.match("Pink")) {
-        offset = 0x84;
-    } else if (name.match("Purple")) {
-        offset = 0x85;
-    } else if (name.match("Brown")) {
-        offset = 0x86;
-    } else if (name.match("White")) {
-        offset = 0x87;
-    } else if (name.match("Black")) {
-        offset = 0x88;
-    }
-    if (name.match("(F)")) {
-        offset += 0x89 - 0x7d;
-    }
-    chemistryOffsets[id] = offset;
-});
+// Match chemistry is stored in the row's native character-ID column.
+let chemistryOffsets = Object.fromEntries(players.map(player => [player.id, 0x30 + player.id]));
 
 let defaultChem = {};
 players.forEach(x => {

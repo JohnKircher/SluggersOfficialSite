@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="/styles/main.css">
   <link rel="stylesheet" href="/season9/player-picker.css">
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="/styles/lineup-chemistry.css">
   <script defer src="/scripts/auth-nav.js"></script>
   <script type="module" src="./series.mjs"></script>
 </head>
@@ -37,6 +38,14 @@
     <section id="draft" class="as-section"><div class="as-heading"><h2>Draft board</h2><span id="as-draft-status" class="as-pill"></span></div>
       <div class="as-draft-layout"><div id="as-rosters" class="as-rosters"></div><div class="as-panel as-pool-panel">
         <div class="as-heading"><h3>All-Star pool</h3><label class="as-search">Find a player<input id="as-search" type="search" placeholder="Player name"></label></div>
+        <div class="as-fit-controls">
+          <div id="as-fit-switch" class="as-switch" role="group" aria-label="Draft chemistry filter">
+            <button type="button" data-fit="all" aria-pressed="true">All</button>
+            <button type="button" data-fit="good" aria-pressed="false">Good chemistry</button>
+            <button type="button" data-fit="bad" aria-pressed="false">Hate</button>
+          </div>
+          <p id="as-fit-note" class="as-muted" role="status"></p>
+        </div>
         <div id="as-pool" class="as-pool"></div><div id="as-draft-controls" class="as-actions"></div>
       </div></div>
     </section>

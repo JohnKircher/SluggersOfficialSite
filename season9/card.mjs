@@ -4,6 +4,7 @@ import {
 } from '/scripts/season9-rules.mjs';
 import { displayGameTime } from './schedule-time.mjs';
 import { previousCardSelections } from './reuse-card.mjs';
+import { loadChemistry, renderFieldLinks, renderBattingLinks } from '/scripts/lineup-chemistry.mjs';
 
 const positionNames = {
   P: 'P · Starting pitcher', C: 'C · Catcher', '1B': '1B · First base', '2B': '2B · Second base',
@@ -24,6 +25,7 @@ let locked = false;
 let saving = false;
 let portrait;
 let enhancePortraitSelect;
+let chemistry;
 
 function make(tag, className, content) {
   const element = document.createElement(tag);
@@ -121,19 +123,13 @@ function renderLineup() {
   const fields = displayOrder.map(({ id, position }) => {
     const field = playerField('position-' + position, positionNames[position], choices, id,
       nextId => positionChange(position, nextId));
-    field.dataset.position = position;
-    if (portrait) {
-      field.firstChild.replaceWith(
-        make('span', 'field-position-short', position),
-        make('span', 'field-position-full', positionNames[position]),
-      );
-    }
     return field;
   });
   const lineup = get('lineup');
   lineup.classList.toggle('diamond-lineup', Boolean(portrait));
   get('fielding-hint').hidden = !portrait;
   lineup.replaceChildren(...fields);
+  if (portrait) renderFieldLinks(lineup, chemistry, displayOrder.map(({ id, position }) => ({ position, player: players.get(id) })));
 }
 
 function renderOrder(containerId, order, batting) {
@@ -254,6 +250,7 @@ function render() {
   const focused = document.activeElement?.id;
   renderLineup();
   renderOrder('batting-order', setup.battingOrder, true);
+  if (portrait) renderBattingLinks(get('batting-order'), chemistry, setup.battingOrder.map(id => players.get(id)), portrait);
   renderOrder('pitching-order', setup.pitchingOrder, false);
   get('starter-label').textContent = players.get(pitcher()).name + ' starts from the P slot. Put relievers in the order you want them used.';
   get('star-field').replaceChildren(playerField('star-player', 'Fielded player', starters(), setup.starPlayerId, value => {
@@ -340,7 +337,7 @@ try {
   if (state.workspaceSite) {
     const portraits = await import('./portraits.mjs');
     portraits.showLeagueBrand();
-    portrait = await portraits.loadPortraits();
+    [portrait, chemistry] = await Promise.all([portraits.loadPortraits(), loadChemistry()]);
     enhancePortraitSelect = portraits.enhancePortraitSelect;
   }
   const match = state.fixtures.find(fixture => fixture.id === matchId);

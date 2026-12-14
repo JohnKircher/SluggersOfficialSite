@@ -95,16 +95,13 @@ function saveMiiSetup(event, assignments) {
   }
   const drafted = new Set(miis.map(player => player.id));
   const assigned = new Map();
-  const usedSlots = new Set();
   for (const row of assignments) {
     if (!drafted.has(row?.playerId) || assigned.has(row.playerId)) fail(422, 'Choose each drafted Mii once.');
     if (typeof row.color !== 'string' || typeof row.gender !== 'string') fail(422, 'Choose a supported Mii color and gender.');
     const key = miiSlotKey(row.color, row.gender);
     const slot = miiSlots.get(key);
     if (!slot) fail(422, 'Choose a supported Mii color and gender.');
-    if (usedSlots.has(key)) fail(422, 'Each Mii needs a distinct color and gender combination across both teams.');
     assigned.set(row.playerId, slot);
-    usedSlots.add(key);
   }
 
   const updated = player => assigned.has(player.id) ? { ...player, miiSlot: assigned.get(player.id) } : player;

@@ -1,5 +1,6 @@
 import { POSITIONS, STAT_RULES, CLASSES, TRAJECTORIES } from '/scripts/season9-rules.mjs';
 import { closePortraitPicker, enhancePortraitSelect } from '/season9/portraits.mjs';
+import { loadChemistry, rosterLinks, miiSuggestion, renderFieldLinks, renderBattingLinks } from '/scripts/lineup-chemistry.mjs';
 import { miiChemistry } from './mii-chemistry.mjs';
 
 const api = '/api/all-star';
@@ -28,6 +29,8 @@ let polling = false;
 let busy = false;
 let dirty = false;
 let signature = '';
+let fit = 'all';
+const chemistry = await loadChemistry();
 const miiDraftEdits = new Map();
 
 function el(tag, css, ...children) {
@@ -198,7 +201,8 @@ function renderDraft() {
       el('p', 'as-muted', `${club.captain} (captain) · ${club.members.filter(name => name !== club.captain).join(' · ')}`),
       el('p', 'as-muted', `${roster.length} / 9 drafted`), roster.length ? el('ol', '', ...roster.map(entry => {
         const row = player(playerId(entry)) ?? entry;
-        return el('li', '', playerName(row), entry.miiSlot ? miiBadge(entry.miiSlot) : null);
+        return el('li', '', playerName(row), entry.miiSlot ? miiBadge(entry.miiSlot) : null,
+          fitBadges(rosterLinks(chemistry, entry, roster)));
       })) : null);
   }));
   const controls = byId('as-draft-controls');
@@ -264,16 +268,17 @@ function miiSetup() {
     const values = assignments();
     const present = values.filter(({ color, gender }) => color && gender);
     const duplicate = new Set(present.map(slotKey)).size !== present.length;
-    const valid = present.length === values.length && !duplicate;
+    const valid = present.length === values.length;
     save.disabled = !setup.canEdit || !valid;
     status.textContent = !setup.canEdit ? 'Mii slots are locked for the series.'
-      : duplicate ? 'Give each Mii a different color and gender combination across both teams.'
-        : !valid ? 'Select a color and gender for every drafted Mii to save.' : 'Ready to save.';
+      : !valid ? 'Select a color and gender for every drafted Mii to save.'
+        : duplicate ? 'Shared choices are allowed. Dolphin may show a different jersey color to keep player stats separate.'
+          : 'Ready to save.';
     const selected = new Map(present.map(slot => [slot.playerId, slot]));
     for (const { row, teammates, preview } of fields.values()) chemistryPreview(row, teammates, selected, preview);
   }
-  const form = el('form', 'as-editor', el('p', 'as-muted', 'Choose each named Mii’s game slot for the series. Each color and gender combination can be used once across both teams.'),
-    el('p', 'as-muted', 'Miis of the same color and opposite genders have good chemistry with each other.'),
+  const form = el('form', 'as-editor', el('p', 'as-muted', 'Choose each Mii’s chemistry for the series. Any number of Miis on either team can share a color and gender.'),
+    el('p', 'as-muted', 'Same color and opposite genders give good chemistry. Identical choices are neutral with each other.'),
     el('div', 'as-form-columns', ...groups), el('div', 'as-actions', status, setup.canEdit ? save : null));
   form.addEventListener('change', () => {
     for (const option of assignments()) miiDraftEdits.set(option.playerId, option);
@@ -290,21 +295,58 @@ function miiSetup() {
   return section;
 }
 
+function fitBadges(links) {
+  const badges = el('div', 'as-fit-badges');
+  for (const [kind, title] of [['good', 'Good'], ['bad', 'Hate']]) {
+    if (!links[kind].length) continue;
+    const names = links[kind].map(row => row.name).join(', ');
+    const tag = el('span', 'as-fit-tag chem-' + kind, el('b', '', title + ' ' + links[kind].length),
+      ...links[kind].map(row => portrait(row)));
+    tag.title = title + ' · ' + names;
+    tag.setAttribute('role', 'img');
+    tag.setAttribute('aria-label', tag.title);
+    badges.append(tag);
+  }
+  return badges.childElementCount ? badges : null;
+}
+
 function renderPool() {
   if (!state) return;
   const search = byId('as-search').value.trim().toLowerCase();
-  const list = state.pool.filter(row => row.name.toLowerCase().includes(search));
+  const active = team(state.draft.currentTeamId);
+  const roster = active?.roster ?? [];
+  const canFilter = Boolean(active && roster.length);
+  if (!canFilter) fit = 'all';
+  byId('as-fit-switch').hidden = !canFilter;
+  for (const control of byId('as-fit-switch').querySelectorAll('button')) {
+    control.setAttribute('aria-pressed', String(control.dataset.fit === fit));
+  }
+  byId('as-fit-note').textContent = !chemistry ? 'The character chemistry table could not load.'
+    : state.draft.complete ? 'Draft complete. Each player’s links reflect their own team.'
+      : canFilter ? 'Available players show links to ' + active.name + '. Mii color suggestions are previews.'
+        : 'Chemistry appears once the team on the clock has a teammate.';
   const picks = new Map(state.draft.picks.map(pick => [pick.playerId, pick.teamId]));
-  byId('as-pool').replaceChildren(...list.map(row => {
+  const list = state.pool.filter(row => row.name.toLowerCase().includes(search)).map(row => {
     const drafted = team(picks.get(row.id));
+    const entry = drafted?.roster.find(member => member.id === row.id) ?? row;
+    return { row, drafted, links: rosterLinks(chemistry, entry, drafted?.roster ?? roster) };
+  }).filter(({ drafted, links }) => fit === 'all' || (!drafted && links[fit].length));
+  byId('as-pool').replaceChildren(...list.map(({ row, drafted, links }) => {
     const caption = drafted?.name ?? row.role;
     const item = el('article', `as-player-tile${drafted ? ` is-picked as-${drafted.id}` : ''}`,
-      portrait(row), el('strong', '', row.name), el('small', '', caption), row.tag ? el('small', '', row.tag) : null);
+      portrait(row), el('strong', '', row.name), el('small', '', caption), row.tag ? el('small', '', row.tag) : null,
+      fitBadges(links));
+    if (row.mii && !drafted && roster.length) {
+      const suggestion = miiSuggestion(chemistry, row, roster, Object.keys(colorSwatches));
+      item.append(el('small', 'as-fit-preview', suggestion
+        ? 'Try ' + suggestion.color + ' for links to ' + suggestion.targets.map(player => player.name).join(', ')
+        : 'Chemistry depends on the Mii color and gender.'));
+    }
     if (commissioner && !drafted && !state.draft.complete) item.append(button('Draft', () =>
       perform('pick', { playerId: row.id, expectedPick: state.draft.picks.length }, `${row.name} drafted.`), 'as-primary'));
     return item;
   }));
-  if (!list.length) byId('as-pool').append(el('p', 'as-muted', 'No players match that search.'));
+  if (!list.length) byId('as-pool').append(el('p', 'as-muted', 'No players match these filters.'));
 }
 
 function renderStats() {
@@ -357,13 +399,24 @@ function changeFields(roster, type, saved) {
 }
 
 function lineupEditor(game, club) {
-  const roster = club.roster.map(entry => player(playerId(entry)) ?? entry);
+  const roster = club.roster.map(entry => ({ ...player(playerId(entry)), ...entry }));
   const current = game.submissions?.[selectedSide];
   const batting = current?.battingOrder ?? roster.map(row => row.id);
   const fielded = POSITIONS.map((position, index) => current?.lineup.find(row => row.position === position)?.id ?? roster[index].id);
   const fielding = orderFields(roster, 'Fielding positions', POSITIONS.map((position, i) => `${position} · ${positions[i]}`), fielded);
   const bat = orderFields(roster, 'Batting order', batting.map((_, i) => `Batter ${i + 1}`), batting);
   const relief = orderFields(roster, 'Pitching order', batting.map((_, i) => `Pitching priority ${i + 1}`), current?.pitchingOrder ?? batting);
+  const findPlayer = id => roster.find(row => row.id === id);
+  const diamond = fielding.fieldset.querySelector('.as-order');
+  diamond.classList.add('diamond-lineup');
+  const updateField = () => renderFieldLinks(diamond, chemistry,
+    fielding.values().map((id, index) => ({ player: findPlayer(id), position: POSITIONS[index] })));
+  const updateOrder = () => renderBattingLinks(bat.fieldset.querySelector('.as-order'), chemistry,
+    bat.values().map(findPlayer), portrait);
+  diamond.addEventListener('change', updateField);
+  bat.fieldset.addEventListener('change', updateOrder);
+  updateField();
+  updateOrder();
   const stars = Array.from({ length: 3 }, (_, i) => choosePlayer(roster, `Star boost ${i + 1}`, current?.starPlayerIds?.[i] ?? '', { optional: true }));
   const star = el('fieldset', '', el('legend', '', 'Star boosts'), el('p', 'as-muted', 'Assign up to three boosts. Pick a player again to stack another Star.'), el('div', 'as-order', ...stars.map(row => row.wrapper)));
   const classes = changeFields(roster, 'class', current?.changes ?? []);
@@ -402,7 +455,7 @@ function lineupEditor(game, club) {
   const save = el('button', 'as-primary', current ? 'Update lineup' : 'Save lineup');
   save.type = 'submit';
   const form = el('form', 'as-editor', el('p', 'as-muted', 'The P position starts. Follow the pitching order for manual relief changes.'),
-    fielding.fieldset, el('div', 'as-form-columns', bat.fieldset, relief.fieldset),
+    el('div', 'as-lineup-columns', fielding.fieldset, bat.fieldset), relief.fieldset,
     star, el('div', 'as-form-columns', classes.fieldset, trajectories.fieldset), stats, el('div', 'as-actions', save));
   form.addEventListener('change', () => { dirty = true; });
   form.addEventListener('input', () => { dirty = true; });
@@ -463,7 +516,7 @@ function renderAdmin() {
   launch.disabled = !game.canLaunch;
   const controls = el('div', 'as-admin-toolbar', label('Game', gameSelect), label('Team', sideSelect), launch, runnerLink());
   if (game.status === 'queued') controls.append(button('Remove from queue', () => perform('cancel-launch', { matchId: game.id }, 'Game removed from the queue.')));
-  const body = [miiSetup(), controls];
+  const body = [miiSetup(), controls, el('p', 'as-muted', 'On the Dolphin PC, double-click Sluggers Match Runner on the desktop before opening the local runner. The link reconnects to a running app.')];
   if (['ready', 'upcoming'].includes(game.status) && club?.roster.length === 9) {
     body.push(el('p', 'as-muted', `Saved lineups · ${['away', 'home'].map(side => `${team(game[`${side}Id`]).name}: ${game.submissions?.[side] ? 'ready' : 'pending'}`).join(' · ')}`), lineupEditor(game, club));
   } else if (game.result) {
@@ -519,6 +572,9 @@ async function refresh(initial = false) {
 }
 
 byId('as-search').addEventListener('input', renderPool);
+for (const control of byId('as-fit-switch').querySelectorAll('button')) {
+  control.addEventListener('click', () => { fit = control.dataset.fit; renderPool(); });
+}
 for (const toggle of document.querySelectorAll('[data-stats]')) toggle.addEventListener('click', () => {
   statsMode = toggle.dataset.stats;
   for (const row of document.querySelectorAll('[data-stats]')) row.setAttribute('aria-pressed', String(row === toggle));

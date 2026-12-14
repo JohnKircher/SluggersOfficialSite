@@ -357,7 +357,7 @@ function renderRunner() {
   const status = byId('runner-match');
   panel.replaceChildren();
   const runner = state.runner;
-  panel.append(node('p', 'On the Dolphin PC, start the Season 9 Official Runner to see queued games.'), runnerLink());
+  panel.append(node('p', 'On the Dolphin PC, double-click Sluggers Match Runner on the desktop before opening the local runner. The link reconnects to a running app.'), runnerLink());
   if (!runner) {
     status.textContent = '';
     return;

@@ -179,7 +179,7 @@ test('cards support stacked stars and separate edit budgets with fixed stadium a
   assert.equal(publicState.games[0].claimId, undefined);
 });
 
-test('commissioner assigns named Mii chemistry once across both teams and the claimed cards keep it', async () => {
+test('commissioner can repeat Mii chemistry across both teams and claimed cards retain each player', async () => {
   const api = setup();
   await api.signIn();
   const save = assignments => api.action({ action: 'assign-miis', assignments });
@@ -198,16 +198,18 @@ test('commissioner assigns named Mii chemistry once across both teams and the cl
   }));
   const duplicate = [...assignments.slice(0, 3), { ...assignments[0], playerId: assignments[3].playerId }, ...assignments.slice(4)];
   assert.equal((await api.request('/actions', { body: { action: 'assign-miis', assignments } })).status, 401);
-  assert.equal((await save(duplicate)).status, 422);
+  assert.equal((await save([...assignments.slice(0, -1), assignments[0]])).status, 422);
   assert.equal((await save(assignments.slice(1))).status, 422);
   assert.equal((await save([...assignments.slice(0, -1), { ...assignments.at(-1), color: 'Cyan' }])).status, 422);
   assert.ok((await api.request('/state', { commissioner: true })).data.teams.every(team =>
     team.roster.every(player => !player.miiSlot)));
 
+  assert.equal((await save(duplicate)).status, 200);
   const saved = await save(assignments);
   assert.equal(saved.status, 200, JSON.stringify(saved.data));
   const swapped = assignments.map((row, index) => index < 2
     ? { ...assignments[1 - index], playerId: row.playerId } : row);
+  for (const row of swapped) Object.assign(row, { color: 'Blue', gender: 'male' });
   const updated = await save(swapped);
   assert.equal(updated.status, 200, JSON.stringify(updated.data));
   const slots = new Map(swapped.map(({ playerId, ...slot }) => [playerId, slot]));

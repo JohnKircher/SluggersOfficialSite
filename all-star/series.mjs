@@ -1,5 +1,6 @@
 import { POSITIONS, STAT_RULES, CLASSES, TRAJECTORIES } from '/scripts/season9-rules.mjs';
 import { closePortraitPicker, enhancePortraitSelect } from '/season9/portraits.mjs';
+import { miiChemistry } from './mii-chemistry.mjs';
 
 const api = '/api/all-star';
 const localRunner = 'http://127.0.0.1:8797/';
@@ -27,6 +28,7 @@ let polling = false;
 let busy = false;
 let dirty = false;
 let signature = '';
+const miiDraftEdits = new Map();
 
 function el(tag, css, ...children) {
   const node = document.createElement(tag);
@@ -106,6 +108,7 @@ async function perform(action, fields, message) {
   try {
     const response = await request('/actions', { action, ...fields });
     dirty = false;
+    if (action === 'assign-miis' || action === 'launch' || action === 'undo') miiDraftEdits.clear();
     applyState(response.state ?? await request('/state'), true);
     feedback(message);
     return true;
@@ -195,7 +198,7 @@ function renderDraft() {
       el('p', 'as-muted', `${club.captain} (captain) · ${club.members.filter(name => name !== club.captain).join(' · ')}`),
       el('p', 'as-muted', `${roster.length} / 9 drafted`), roster.length ? el('ol', '', ...roster.map(entry => {
         const row = player(playerId(entry)) ?? entry;
-        return el('li', '', playerName(row));
+        return el('li', '', playerName(row), entry.miiSlot ? miiBadge(entry.miiSlot) : null);
       })) : null);
   }));
   const controls = byId('as-draft-controls');
@@ -204,6 +207,87 @@ function renderDraft() {
     controls.append(button('Undo last pick', () => perform('undo', { expectedPick: draft.picks.length }, 'Last pick removed.')));
   }
   renderPool();
+}
+
+const colorSwatches = {
+  Red: '#ef5558', Orange: '#f79850', Yellow: '#f6d45f', 'Light Green': '#a3d861', Green: '#48ae71',
+  Blue: '#477df0', 'Light Blue': '#87d9f2', Pink: '#fa9ec2', Purple: '#ae7be8', Brown: '#a77960', White: '#f2f2f1', Black: '#151619',
+};
+const slotLabel = ({ color, gender }) => `${color} · ${gender === 'female' ? 'Female' : 'Male'}`;
+const slotKey = ({ color, gender }) => `${color}/${gender}`;
+
+function miiBadge(slot) {
+  const badge = el('small', 'as-mii-badge', slotLabel(slot));
+  badge.style.setProperty('--as-mii-color', colorSwatches[slot.color] ?? 'transparent');
+  return badge;
+}
+
+function chemistryPreview(row, teammates, assignments, container) {
+  const slot = assignments.get(row.id);
+  if (!slot?.color || !slot.gender) {
+    container.textContent = 'Choose a color and gender to see chemistry.';
+    return;
+  }
+  const links = teammates.flatMap(teammate => {
+    if (teammate.id === row.id) return [];
+    const ratings = miiChemistry(slot, teammate, assignments.get(teammate.id));
+    return ratings?.toTeammate === 2 && ratings.fromTeammate === 2 ? [`Good chemistry with ${teammate.name}`] : [];
+  });
+  container.replaceChildren(links.length ? el('ul', 'as-mii-links', ...links.map(link => el('li', '', link)))
+    : document.createTextNode('Neutral with the teammates shown so far.'));
+}
+
+function miiSetup() {
+  const setup = state.miiSetup;
+  if (!setup) return null;
+  const teams = state.teams.filter(club => club.roster.some(row => row.mii));
+  if (!teams.length) return null;
+  const choices = [...new Set(setup.options.map(({ color }) => color))].map(color => [color, color]);
+  const genders = [['male', 'Male'], ['female', 'Female']];
+  const status = el('output', 'as-muted');
+  status.setAttribute('aria-live', 'polite');
+  const fields = new Map();
+  const groups = teams.map(club => el('fieldset', '', el('legend', '', club.name), ...club.roster.filter(row => row.mii).map(row => {
+    const existing = (setup.canEdit ? miiDraftEdits.get(row.id) : undefined) ?? row.miiSlot;
+    const color = select([['', 'Select color'], ...choices], existing?.color ?? '', `${row.name} color`);
+    const gender = select([['', 'Select gender'], ...genders], existing?.gender ?? '', `${row.name} gender`);
+    color.disabled = gender.disabled = !setup.canEdit;
+    const preview = el('div', 'as-mii-preview as-muted');
+    fields.set(row.id, { row, color, gender, preview, teammates: club.roster });
+    return el('div', 'as-mii-row', playerName(row), el('div', 'as-form-columns', label('Color', color), label('Gender', gender)), preview);
+  })));
+  const save = el('button', 'as-primary', 'Save Mii colors and genders');
+  save.type = 'submit';
+  const assignments = () => [...fields].map(([playerId, { color, gender }]) => ({ playerId, color: color.value, gender: gender.value }));
+  const configured = assignments().every(({ color, gender }) => color && gender);
+  function update() {
+    const values = assignments();
+    const present = values.filter(({ color, gender }) => color && gender);
+    const duplicate = new Set(present.map(slotKey)).size !== present.length;
+    const valid = present.length === values.length && !duplicate;
+    save.disabled = !setup.canEdit || !valid;
+    status.textContent = !setup.canEdit ? 'Mii slots are locked for the series.'
+      : duplicate ? 'Give each Mii a different color and gender combination across both teams.'
+        : !valid ? 'Select a color and gender for every drafted Mii to save.' : 'Ready to save.';
+    const selected = new Map(present.map(slot => [slot.playerId, slot]));
+    for (const { row, teammates, preview } of fields.values()) chemistryPreview(row, teammates, selected, preview);
+  }
+  const form = el('form', 'as-editor', el('p', 'as-muted', 'Choose each named Mii’s game slot for the series. Each color and gender combination can be used once across both teams.'),
+    el('p', 'as-muted', 'Miis of the same color and opposite genders have good chemistry with each other.'),
+    el('div', 'as-form-columns', ...groups), el('div', 'as-actions', status, setup.canEdit ? save : null));
+  form.addEventListener('change', () => {
+    for (const option of assignments()) miiDraftEdits.set(option.playerId, option);
+    update();
+  });
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (save.disabled || (dirty && !window.confirm('Save Mii slots and discard unsaved lineup changes?'))) return;
+    await perform('assign-miis', { assignments: assignments() }, 'Mii slots saved for both teams.');
+  });
+  update();
+  const section = el('details', 'as-panel as-mii-panel', el('summary', '', 'Mii colors, genders, and chemistry'), form);
+  section.open = setup.canEdit && (!configured || miiDraftEdits.size > 0);
+  return section;
 }
 
 function renderPool() {
@@ -372,11 +456,14 @@ function renderAdmin() {
     selectedSide = sideSelect.value;
     renderAdmin();
   });
-  const launch = button('Queue game', () => perform('launch', { matchId: game.id }, `Game ${game.number} queued for the local runner.`), 'as-primary');
+  const launch = button('Queue game', () => {
+    if (miiDraftEdits.size && !window.confirm('Queue the game using the last saved Mii settings?')) return;
+    perform('launch', { matchId: game.id }, `Game ${game.number} queued for the local runner.`);
+  }, 'as-primary');
   launch.disabled = !game.canLaunch;
   const controls = el('div', 'as-admin-toolbar', label('Game', gameSelect), label('Team', sideSelect), launch, runnerLink());
   if (game.status === 'queued') controls.append(button('Remove from queue', () => perform('cancel-launch', { matchId: game.id }, 'Game removed from the queue.')));
-  const body = [controls];
+  const body = [miiSetup(), controls];
   if (['ready', 'upcoming'].includes(game.status) && club?.roster.length === 9) {
     body.push(el('p', 'as-muted', `Saved lineups · ${['away', 'home'].map(side => `${team(game[`${side}Id`]).name}: ${game.submissions?.[side] ? 'ready' : 'pending'}`).join(' · ')}`), lineupEditor(game, club));
   } else if (game.result) {
@@ -459,6 +546,7 @@ byId('as-signout').addEventListener('click', async () => {
   try {
     await request('/sign-out', {});
     dirty = false;
+    miiDraftEdits.clear();
     commissioner = false;
     applyState(await request('/public'), true);
     feedback('Signed out.');

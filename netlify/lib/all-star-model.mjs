@@ -17,6 +17,12 @@ const TEAMS = [
 ];
 const ID_ALIASES = new Map([['pianta', 'Pianta'], ['king-k-rool', 'King K Rool']]);
 const engines = new Map(gameRoster.builtIn);
+const miiSlotOptions = gameRoster.miiEngineSlots.map(engineName => {
+  const [, color, female] = /^(.*) Mii( \(F\))?$/.exec(engineName);
+  return { color, gender: female ? 'female' : 'male' };
+});
+const miiSlotKey = (color, gender) => `${color}:${gender}`;
+const miiSlots = new Map(miiSlotOptions.map(slot => [miiSlotKey(slot.color, slot.gender), slot]));
 const pool = selectedPool.map(player => {
   if (player.mii) return player;
   const canonical = ID_ALIASES.get(player.id) ?? player.name;
@@ -66,6 +72,51 @@ function currentTeamId(event) {
   return draftComplete(event) ? null : TEAMS[event.picks.length % TEAMS.length].id;
 }
 
+function draftedMiis(event) {
+  return event.teams.flatMap(team => team.roster.filter(player => player.mii));
+}
+
+function miiSetupLocked(event) {
+  return Boolean(event.results || event.games.some(game => game.claimId || game.queued));
+}
+
+function miiSetupReady(miis) {
+  // Previously drafted series can still use the named avatars' original File 1 slots.
+  return miis.every(player => !player.miiSlot) || miis.every(player => player.miiSlot);
+}
+
+function saveMiiSetup(event, assignments) {
+  if (!draftComplete(event)) fail(409, 'Complete the draft before assigning Mii chemistry slots.');
+  if (miiSetupLocked(event)) fail(409, 'Mii chemistry slots are locked when a game is queued or played.');
+
+  const miis = draftedMiis(event);
+  if (!miis.length || !Array.isArray(assignments) || assignments.length !== miis.length) {
+    fail(422, 'Choose a color and gender for every drafted Mii.');
+  }
+  const drafted = new Set(miis.map(player => player.id));
+  const assigned = new Map();
+  const usedSlots = new Set();
+  for (const row of assignments) {
+    if (!drafted.has(row?.playerId) || assigned.has(row.playerId)) fail(422, 'Choose each drafted Mii once.');
+    if (typeof row.color !== 'string' || typeof row.gender !== 'string') fail(422, 'Choose a supported Mii color and gender.');
+    const key = miiSlotKey(row.color, row.gender);
+    const slot = miiSlots.get(key);
+    if (!slot) fail(422, 'Choose a supported Mii color and gender.');
+    if (usedSlots.has(key)) fail(422, 'Each Mii needs a distinct color and gender combination across both teams.');
+    assigned.set(row.playerId, slot);
+    usedSlots.add(key);
+  }
+
+  const updated = player => assigned.has(player.id) ? { ...player, miiSlot: assigned.get(player.id) } : player;
+  for (const team of event.teams) team.roster = team.roster.map(updated);
+  for (const game of event.games) {
+    for (const side of SIDES) {
+      const card = game.submissions[side];
+      if (card) card.lineup = card.lineup.map(updated);
+    }
+  }
+}
+
 function resultsWithAwards(event) {
   const matches = event.results?.snapshot.matches ?? [];
   return matches.map(({ attemptId, ...match }) => ({
@@ -111,6 +162,8 @@ function gameStatus(event, game, result, winnerId) {
 export function viewAllStarEvent(event, commissioner = false) {
   const matches = resultsWithAwards(event);
   const { standings, winnerId, finished, nextId } = seriesStatus(event, matches);
+  const miis = draftedMiis(event);
+  const chemistryReady = miiSetupReady(miis);
   const mvps = new Map();
   for (const { mvp } of matches) if (mvp) mvps.set(mvp.playerId, (mvps.get(mvp.playerId) ?? 0) + 1);
   const totals = event.results?.snapshot.seasonStats;
@@ -127,11 +180,15 @@ export function viewAllStarEvent(event, commissioner = false) {
       const result = finished.get(id) ?? null;
       const status = gameStatus(event, game, result, winnerId);
       return {
-        id, number, homeId, awayId, status, result, ready: isReady(game), canLaunch: nextId === id && status === 'ready',
+        id, number, homeId, awayId, status, result, ready: isReady(game), canLaunch: chemistryReady && nextId === id && status === 'ready',
         ...(commissioner ? { submissions } : {}),
       };
     }),
     standings, winnerId, stadium: STADIUM.label, limits: LIMITS,
+    ...(commissioner ? { miiSetup: {
+      options: miiSlotOptions, locked: miiSetupLocked(event), ready: chemistryReady,
+      canEdit: draftComplete(event) && miis.length > 0 && !miiSetupLocked(event),
+    } } : {}),
     stats: {
       batting: (totals?.batting ?? []).map(row => ({ ...row, mvps: mvps.get(row.playerId) ?? 0 })),
       pitching: totals?.pitching ?? [],
@@ -198,6 +255,7 @@ function checkedCard(side, input, roster) {
 
 export function commissionerAction(event, form) {
   const { action, playerId, expectedPick } = form;
+  if (action === 'assign-miis') return saveMiiSetup(event, form.assignments);
   if (action === 'pick' || action === 'undo') {
     if (expectedPick !== event.picks.length) fail(409, 'The draft changed. Reload before continuing.');
     if (event.games.some(game => game.queued || game.claimId) || event.results) fail(409, 'The series is already in use.');
@@ -245,6 +303,7 @@ export function commissionerAction(event, form) {
   } else {
     if (nextId !== game.id) fail(409, 'Complete the previous game first.');
     if (!isReady(game)) fail(409, 'Save both game cards before launch.');
+    if (!miiSetupReady(draftedMiis(event))) fail(409, 'Finish assigning Mii chemistry slots before launch.');
     game.queued = true;
   }
 }

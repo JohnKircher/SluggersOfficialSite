@@ -89,6 +89,15 @@
 .as-edit-row button { padding-inline: .62rem; }
 .as-actions > :is(p,output) { flex: 1 0 100%; }
 .as-roster li::marker, .as-editor output { color: var(--as-gold); }
+.as-mii-badge { display: flex; align-items: center; gap: .4rem; color: var(--as-muted); padding: .15rem 0 .25rem 2.25rem; }
+.as-mii-badge::before { content: ''; width: .7rem; height: .7rem; border: 1px solid #c4c9d4; border-radius: 50%; background: var(--as-mii-color); }
+.as-mii-panel summary { cursor: pointer; font-weight: 700; }
+.as-mii-panel[open] > summary { margin-bottom: .75rem; }
+.as-mii-row { display: grid; gap: .4rem; }
+.as-mii-row + .as-mii-row { border-top: 1px solid var(--as-line); padding-top: .7rem; }
+.as-mii-row .as-form-columns { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.as-mii-links { margin-left: 1.2rem; }
+.as-mii-preview { min-height: 1.35rem; }
 @media (max-width: 850px) {
   .as-hero { grid-template-columns: 1fr; background-position: center; }
   .as-games { grid-template-columns: repeat(2, minmax(0, 1fr)); }

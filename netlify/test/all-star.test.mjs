@@ -179,6 +179,59 @@ test('cards support stacked stars and separate edit budgets with fixed stadium a
   assert.equal(publicState.games[0].claimId, undefined);
 });
 
+test('commissioner assigns named Mii chemistry once across both teams and the claimed cards keep it', async () => {
+  const api = setup();
+  await api.signIn();
+  const save = assignments => api.action({ action: 'assign-miis', assignments });
+  assert.equal((await save([])).status, 409);
+
+  const state = await draftLeague(api);
+  const matchId = await saveCards(api, state, 0);
+  const miis = state.teams.flatMap(team => team.roster.filter(player => player.mii));
+  const { miiSetup } = state;
+  assert.equal(miiSetup.options.length, 24);
+  assert.equal(miiSetup.canEdit, true);
+  assert.equal(miiSetup.locked, false);
+  const assignments = miis.map(({ id }, index) => ({
+    playerId: id, color: index % 3 === 0 ? 'Blue' : index % 3 === 1 ? 'Light Green' : 'Pink',
+    gender: index < 3 ? 'female' : 'male',
+  }));
+  const duplicate = [...assignments.slice(0, 3), { ...assignments[0], playerId: assignments[3].playerId }, ...assignments.slice(4)];
+  assert.equal((await api.request('/actions', { body: { action: 'assign-miis', assignments } })).status, 401);
+  assert.equal((await save(duplicate)).status, 422);
+  assert.equal((await save(assignments.slice(1))).status, 422);
+  assert.equal((await save([...assignments.slice(0, -1), { ...assignments.at(-1), color: 'Cyan' }])).status, 422);
+  assert.ok((await api.request('/state', { commissioner: true })).data.teams.every(team =>
+    team.roster.every(player => !player.miiSlot)));
+
+  const saved = await save(assignments);
+  assert.equal(saved.status, 200, JSON.stringify(saved.data));
+  const swapped = assignments.map((row, index) => index < 2
+    ? { ...assignments[1 - index], playerId: row.playerId } : row);
+  const updated = await save(swapped);
+  assert.equal(updated.status, 200, JSON.stringify(updated.data));
+  const slots = new Map(swapped.map(({ playerId, ...slot }) => [playerId, slot]));
+  const check = rows => {
+    const avatars = rows.filter(player => player.mii);
+    assert.equal(avatars.length, miis.length);
+    for (const player of avatars) {
+      assert.deepEqual(player.miiSlot, slots.get(player.id));
+      assert.equal(player.name, miis.find(row => row.id === player.id).name);
+    }
+  };
+  const publicState = (await api.request('/public')).data;
+  assert.equal(publicState.miiSetup, undefined);
+  check(publicState.teams.flatMap(team => team.roster));
+  check(Object.values(updated.data.state.games[0].submissions).flatMap(card => card.lineup));
+  assert.equal((await api.action({ action: 'launch', matchId })).data.state.miiSetup.locked, true);
+  assert.equal((await save(assignments)).status, 409);
+  assert.equal((await api.action({ action: 'cancel-launch', matchId })).data.state.miiSetup.canEdit, true);
+  const { fixture } = await claimGame(api, matchId);
+  check([fixture.home, fixture.away].flatMap(team => team.roster));
+  check([fixture.home, fixture.away].flatMap(team => team.submission.lineup));
+  assert.equal((await save(assignments)).status, 409);
+});
+
 test('runner publishes only claimed games, with retry safety and a stopping rule when a team wins twice', async () => {
   const api = setup();
   const state = await draftLeague(api);

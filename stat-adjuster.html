@@ -51,6 +51,7 @@
       <!-- Left: controls -->
       <section class="stat-card">
         <h2 class="card-title">Controls</h2>
+        <p class="muted">Typed values stay fixed when you switch players or toggle Star. Clear a number to use its default again.</p>
 
         <!-- 👇 Required by your existing scripts -->
         <div id="tab_menu" class="tabbar">
@@ -173,26 +174,19 @@ function generateCode () {
         console.warn("two byte stat not at even address");
         console.warn(stat);
       }
-      (words[addr] ??= [])[offset] ??= newVal >> 8;
-      words[addr][offset + 1] ??= newVal % 256;
+      (words[addr] ??= [])[offset] ??= value >> 8;
+      words[addr][offset + 1] ??= value % 256;
     }
   }
 
   // per-player diffs
   for (let player of players) {
     for (let stat of stats) {
-      var newVal = player.new[stat.offset];
-      if(isNaN(newVal)) {
-        continue;
-      }
+      const newVal = playerEdit(player, stat);
+      const inherited = all.new[stat.offset] ?? player.old[stat.offset];
+      if (newVal === undefined || newVal === inherited) continue;
       if (stat.nativeAddress) {
-        const inherited = all.new[stat.offset];
-        if (newVal !== (Number.isInteger(inherited) ? inherited : player.old[stat.offset])) {
-          out += nativeStatCode(stat, player, newVal) + '\n';
-        }
-        continue;
-      }
-      if(newVal == player.old[stat.offset]) {
+        out += nativeStatCode(stat, player, newVal) + '\n';
         continue;
       }
       setWord(stat, player.offset + stat.offset, newVal)

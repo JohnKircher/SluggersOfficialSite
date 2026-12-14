@@ -7,35 +7,45 @@ function boundStat (stat, v) {
 }
 
 function setStat(stat, v) {
-    v = boundStat(stat, v);
-    inputGlobal.player.new[stat.offset] = v;
-    return v;
+    const player = inputGlobal.player;
+    if (Number.isNaN(v)) {
+        delete player.new[stat.offset];
+    } else {
+        player.new[stat.offset] = boundStat(stat, v);
+    }
+    return trueValue(player, stat);
+}
+
+// A typed value is an explicit final stat. Star defaults are derived separately
+// so switching players or toggling Star never replaces an edit.
+function playerEdit(player, stat) {
+    const manual = player.new[stat.offset];
+    if (manual !== undefined || player === all || !inputGlobal.starred[player.id]) return manual;
+    const multiplier = STAR_SPECS.get(stat.name);
+    if (multiplier !== undefined) {
+        return boundStat(stat, Math.floor(player.old[stat.offset] * multiplier));
+    }
 }
 
 function trueValue(player, stat) {
-    return player['new'][stat.offset] ?? all['new'][stat.offset] ?? player['old'][stat.offset] ?? '';
+    return playerEdit(player, stat) ?? all.new[stat.offset] ?? player.old[stat.offset] ?? '';
 }
 
-let chosePlayer = function (v) {
-    if (!isNaN(v)) {
-        var player = v == -1 ? all : players[v];
-        inputGlobal.player = player;
-    }
-    // console.log(v);
-
-    // NEW: sync the star toggle for the newly selected player
+function renderPlayer() {
+    const player = inputGlobal.player;
     const box = starToggle.element.querySelector('input.check_box');
-    const disabled = (inputGlobal.player && inputGlobal.player.name === 'All');
-    box.disabled = disabled;
-    const on = !disabled && !!inputGlobal.starred[inputGlobal.player.id];
-    box.checked = on;
-    // Re-apply so the fields show the boosted (or base) values for this player
-    if (!disabled) applyStarToPlayer(inputGlobal.player, on);
+    box.disabled = player === all;
+    box.checked = !box.disabled && !!inputGlobal.starred[player.id];
 
-    for (let stat of nonStaticStats) {
-        statInputs[stat.offset].default = inputGlobal.player.old[stat.offset];
-        statInputs[stat.offset].setValue(trueValue(inputGlobal.player, stat));
+    for (const stat of nonStaticStats) {
+        statInputs[stat.offset].default = player.old[stat.offset];
+        statInputs[stat.offset].setValue(trueValue(player, stat));
     }
+}
+
+function chosePlayer(v) {
+    inputGlobal.player = v == -1 ? all : players[v];
+    renderPlayer();
 }
 
 let playerInds = [];
@@ -54,7 +64,7 @@ fields.appendChild(playerInput.element);
 inputGlobal.starred ??= {}; // remember which players are toggled on across switches
 
 // stat names exactly as defined in consts.js
-const STAR_SPECS = [
+const STAR_SPECS = new Map([
   ['slap contact size', 1.50],
   ['charge contact size', 1.50],
   ['slap hit power', 1.10],
@@ -65,33 +75,7 @@ const STAR_SPECS = [
   ['curveball speed', 1.10],
   ['fastball speed', 1.30],
   ['curveball curve', 1.50],
-];
-
-// soft cap to match your warning banner
-
-
-function getStatByName(name) {
-  return stats.find(s => s.name === name);
-}
-
-function applyStarToPlayer(player, on) {
-  if (!player || player.name === 'All') return;
-
-  for (const [name, mult] of STAR_SPECS) {
-    const stat = stats.find(s => s.name === name);
-    if (!stat) continue;
-
-    const base = player.old[stat.offset];
-    let val = on ? Math.floor(base * mult) : base;
-
-    // Let each stat’s own min/max control the bounds
-    val = boundStat(stat, val);
-
-    setStat(stat, val);
-    statInputs[stat.offset]?.setValue(trueValue(player, stat));
-  }
-}
-
+]);
 
 // UI control
 const starToggle = checkbox({
@@ -99,7 +83,7 @@ const starToggle = checkbox({
   onchange: (checked) => {
     if (!inputGlobal.player || inputGlobal.player.name === 'All') return;
     inputGlobal.starred[inputGlobal.player.id] = checked;
-    applyStarToPlayer(inputGlobal.player, checked);
+    renderPlayer();
     generateCode();
   }
 });
@@ -118,7 +102,7 @@ for(let stat of nonStaticStats){
             // potential NaN abuse to fix crashes could work
             
             onchange: (v) => {
-                setStat(stat, v == 255 ? NaN : v);
+                setStat(stat, v == 255 ? NaN : Number(v));
                 generateCode();
             }
         });
@@ -138,3 +122,5 @@ for(let stat of nonStaticStats){
         fields.appendChild(descriptor("Changing this can cause crashes, be careful!", 1));
     }
 }
+
+renderPlayer();

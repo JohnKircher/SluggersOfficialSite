@@ -10,19 +10,24 @@ const STAMINA = 0x80628924;
 const readSource = path => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 function statAdjuster() {
-  const element = { addEventListener() {} };
+  const element = { addEventListener() {}, appendChild() {} };
+  const widget = ({ onchange }) => {
+    const box = {};
+    return { element: { querySelector: () => box }, onchange, setValue(v) { this.value = v; } };
+  };
   const context = vm.createContext({
     console, window: {},
+    checkbox: widget, selectInput: widget, numInput: widget,
     document: {
       getElementById: () => element,
       getElementsByClassName: () => [],
       querySelectorAll: () => [],
     },
   });
-  for (const name of ['bytes', 'consts']) {
+  for (const name of ['bytes', 'consts', 'stats', 'chem']) {
     vm.runInContext(readSource(`scripts/stat-adjuster/${name}.js`), context);
   }
-  vm.runInContext(readSource('scripts/stat-adjuster/chem.js').split('let chemPlayer1')[0], context);
+  vm.runInContext('const select = id => playerInput.onchange(String(players.indexOf(playersById[id])))', context);
   const html = readSource('stat-adjuster.html');
   vm.runInContext(html.match(/<script type="text\/javascript">([\s\S]*?)<\/script>/)[1], context);
   return code => vm.runInContext(code, context);
@@ -59,6 +64,73 @@ function geckoWrites(code) {
   }
   return writes;
 }
+
+test('switching players preserves custom and Star edits in the controls and regenerated code', () => {
+  const run = statAdjuster();
+  run('select(22); starToggle.onchange(true)'); // Red Pianta
+  assert.equal(run('statInputs[0x1a].value'), 106);
+  run('statInputs[0x1a].onchange(136); select(89); statInputs[0x1e].onchange(97)');
+  const before = run('window.__latestGecko');
+  run('playerInput.onchange("-1"); select(22)');
+  assert.equal(run('statInputs[0x1a].value'), 136);
+  assert.equal(run('starToggle.element.querySelector("input").checked'), true);
+  run('select(89)');
+  assert.equal(run('statInputs[0x1e].value'), 97);
+  assert.equal(run('starToggle.element.querySelector("input").checked'), false);
+  assert.equal(run('generateCode()'), before);
+  run('statInputs[-2].onchange(91)');
+  const writes = geckoWrites(run('window.__latestGecko'));
+  assert.equal(writes.get(STATS + STAT_ROW_SIZE * 22 + 0x1b), 136);
+  assert.equal(writes.get(STATS + STAT_ROW_SIZE * 89 + 0x1f), 97);
+  assert.equal(writes.get(STAMINA + 89 * 2 + 1), 91);
+  assert.equal(writes.has(STATS + STAT_ROW_SIZE * 22 + 0x0c), false);
+  assert.equal(writes.has(TRAJECTORY + 22 * 2), false);
+});
+
+test('separate player class and trajectory edits keep the first player’s boosted power intact', () => {
+  const run = statAdjuster();
+  const code = run(`
+    select(22); starToggle.onchange(true); statInputs[0x1a].onchange(136);
+    select(89); statInputs[0x0c].onchange(1);
+    select(66); statInputs[-1].onchange('1');
+    select(22); select(89); select(66);
+    generateCode();
+  `);
+  assert.equal(run('statInputs[-1].value'), 1);
+  const writes = geckoWrites(code);
+  assert.equal(writes.get(STATS + STAT_ROW_SIZE * 22 + 0x1b), 136);
+  assert.equal(writes.get(STATS + STAT_ROW_SIZE * 89 + 0x0c), 1);
+  assert.equal(writes.get(TRAJECTORY + 66 * 2), 1);
+  assert.equal(writes.has(TRAJECTORY + 66 * 2 + 1), false);
+});
+
+test('manual values survive Star toggles until cleared, then follow Star or base values', () => {
+  const run = statAdjuster();
+  run('select(22); statInputs[0x1a].onchange(136); starToggle.onchange(true)');
+  assert.equal(run('statInputs[0x1a].value'), 136);
+  assert.equal(run('statInputs[0x1e].value'), 30);
+  run('starToggle.onchange(false)');
+  assert.equal(run('statInputs[0x1a].value'), 136);
+  assert.equal(run('statInputs[0x1e].value'), 20);
+  run('starToggle.onchange(true)');
+  assert.equal(run('statInputs[0x1a].onchange(NaN)'), 106);
+  assert.equal(geckoWrites(run('window.__latestGecko')).get(STATS + STAT_ROW_SIZE * 22 + 0x1b), 106);
+  run('starToggle.onchange(false)');
+  assert.equal(run('statInputs[0x1a].value'), 82);
+  assert.equal(run('window.__latestGecko'), '');
+});
+
+test('a player can override an All value with their original stat, then clear the override', () => {
+  const run = statAdjuster();
+  run('playerInput.onchange("-1"); statInputs[0x1e].onchange(85); select(22)');
+  assert.equal(run('statInputs[0x1e].value'), 85);
+  run('statInputs[0x1e].onchange(20); select(89); select(22)');
+  assert.equal(run('statInputs[0x1e].value'), 20);
+  const address = STATS + STAT_ROW_SIZE * 22 + 0x1f;
+  assert.equal(geckoWrites(run('window.__latestGecko')).get(address), 20);
+  assert.equal(run('statInputs[0x1e].onchange(NaN)'), 85);
+  assert.equal(geckoWrites(run('window.__latestGecko')).get(address), 85);
+});
 
 test('individual Mii edits use native ID and preserve curse-ball and hit-curve bytes', () => {
   const run = statAdjuster();

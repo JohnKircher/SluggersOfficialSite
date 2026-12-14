@@ -109,7 +109,7 @@ function linkPath(from, to) {
   return path;
 }
 
-function fieldGraphic(pairs) {
+function fieldGraphic() {
   const field = svg('svg', { class: 'chem-grass', viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
   field.append(
     svg('path', { d: 'M50 89L1 33Q50 -22 99 33Z', class: 'chem-turf' }),
@@ -122,18 +122,29 @@ function fieldGraphic(pairs) {
     field.append(svg('rect', { x: x - 1.3, y: y - 1.3, width: 2.6, height: 2.6,
       fill: '#fff4cf', transform: 'rotate(45 ' + x + ' ' + y + ')' }));
   }
+  field.append(svg('g', { class: 'chem-paths' }));
+  return field;
+}
+
+function drawLinks(layer, pairs) {
+  const paths = document.createDocumentFragment();
   for (const { from, to, kind } of pairs) {
     const d = linkPath(from.position, to.position);
-    field.append(svg('path', { d, class: 'chem-link-shadow' }), svg('path', { d, class: 'chem-link chem-' + kind }));
+    paths.append(svg('path', { d, class: 'chem-link-shadow' }), svg('path', { d, class: 'chem-link chem-' + kind }));
   }
-  return field;
+  layer.replaceChildren(paths);
 }
 
 export function renderFieldLinks(root, table, assignments) {
   root.classList.add('chem-diamond');
+  // Keep the field and position controls mounted across All-Star swaps.
+  // Only the paths need to change when a player moves or a filter changes.
+  if (!root.querySelector(':scope > .chem-grass')) root.prepend(fieldGraphic());
+  const layer = root.querySelector('.chem-paths');
   const slots = [...root.querySelectorAll(':scope > label')];
   slots.forEach((field, i) => {
     const { position } = assignments[i];
+    if (field.dataset.position === position) return;
     field.dataset.position = position;
     const [left, top] = anchors[position];
     field.style.left = left + '%';
@@ -168,8 +179,7 @@ export function renderFieldLinks(root, table, assignments) {
   else root.after(guide);
   function update() {
     const shown = pairs.filter(({ from, to }) => !focus.value || [from.position, to.position].includes(focus.value));
-    root.querySelector('.chem-grass')?.remove();
-    root.prepend(fieldGraphic(shown));
+    drawLinks(layer, shown);
     legend.replaceChildren(...['good', 'bad'].map(kind => element('span', 'chem-' + kind,
       kinds[kind] + ' ' + shown.filter(pair => pair.kind === kind).length)));
     const highlight = new Set(shown.flatMap(pair => [pair.from.position, pair.to.position]));

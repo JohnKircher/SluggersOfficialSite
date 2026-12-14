@@ -3,8 +3,10 @@
 .chem-bad { --link: #ff9c9e; --wash: #45202b; }
 .chem-neutral, .chem-pending, .chem-unknown { --link: #c6d3e4; --wash: #253149; }
 
+/* Size from the enclosing panel. On the diamond itself, inline-size
+   containment can collapse all nine positioned controls after a swap. */
+:is(fieldset, section):has(> .chem-diamond) { container: field-panel / inline-size; }
 .chem-diamond {
-  container-type: inline-size;
   position: relative;
   isolation: isolate;
   width: 100%;
@@ -142,7 +144,7 @@
 @media (max-width: 950px) {
   .as-lineup-columns { grid-template-columns: minmax(0, 1fr); }
 }
-@container (max-width: 28rem) {
+@container field-panel (max-width: 28rem) {
   .chem-diamond.diamond-lineup .portrait-picker-trigger {
     min-height: 3.42rem; gap: .12rem; padding: .52rem .12rem .17rem; flex-direction: column;
     font-size: .72rem; line-height: 1.2;

@@ -13,7 +13,9 @@ export default async function allStar(request, context) {
     });
   }
   const openStore = () => {
-    const options = { name: 'all-star-2026', consistency: 'strong' };
+    // Preserve the completed rehearsal in the original production store.
+    // The official series keeps the same game IDs used by the Windows runner.
+    const options = { name: production ? 'all-star-2026-official' : 'all-star-2026', consistency: 'strong' };
     return production ? getStore(options) : getDeployStore(options);
   };
   return createAllStarWorkspace({

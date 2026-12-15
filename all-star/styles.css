@@ -113,3 +113,63 @@
 @media (max-width: 360px) {
   .as-rosters { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Commissioner controls stay separate from the spectator draft board. */
+.as-discord {
+  --dc-accent: #c5c9ff;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .8rem;
+  margin-bottom: 1rem;
+  min-width: 0;
+  padding: clamp(.7rem, 2vw, 1.25rem);
+  background: linear-gradient(110deg, #1d2133, #161820 64%);
+  border: 1px solid #404860;
+  border-radius: .85rem;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+.as-discord[data-mode=test] { --dc-accent: #8bedde; border-color: #33625e; background: linear-gradient(110deg, #142c30, #161920 64%); }
+.as-discord[data-mode=live] { --dc-accent: var(--as-gold); }
+.as-discord .as-heading { margin: 0; }
+.as-discord h3 { color: var(--dc-accent); }
+.as-discord h4 { font-size: 1.04rem; }
+.as-discord button, .as-discord select { min-height: 44px; }
+.as-discord .dc-delete { color: #ffb3b8; background: #351d28; border-color: #763f51; }
+.dc-connection {
+  display: inline-flex; align-items: center; gap: .5rem; min-width: 0;
+  font-size: .86rem; color: var(--as-muted);
+}
+.dc-connection::before { content: ''; width: .55rem; height: .55rem; flex: none; border-radius: 50%; background: currentColor; }
+.dc-connection.is-online { color: #79e9bc; }
+.dc-choice, .dc-roster {
+  display: grid; gap: .6rem; align-content: start; min-width: 0;
+  padding: .9rem; background: #191b24; border: 1px solid var(--as-line); border-radius: .65rem;
+}
+.dc-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.dc-choice { display: flex; flex-direction: column; }
+.dc-choice > :last-child { margin-top: auto; }
+.dc-details summary { cursor: pointer; color: var(--dc-accent); }
+.dc-details[open] summary, .dc-details > p { margin-bottom: .65rem; }
+.dc-picker { display: flex; align-items: end; flex-wrap: wrap; gap: .6rem; }
+.dc-picker > label { flex: 1 1 13rem; }
+.dc-picker > button { flex: 1 1 auto; }
+.dc-test-field > button { flex: 0 1 auto; }
+.dc-preview { min-height: 44px; display: flex; align-items: center; flex: 1 1 10rem; min-width: 0; }
+.dc-turn, .dc-finish { display: flex; justify-content: space-between; align-items: center; gap: .8rem; flex-wrap: wrap; }
+.dc-turn { background: #10151f; padding: .8rem 1rem; border-radius: .65rem; border-left: 3px solid var(--dc-accent); }
+.dc-turn h4 { font-size: clamp(1.08rem, 2vw, 1.35rem); }
+.dc-kicker { text-transform: uppercase; letter-spacing: .09em; font-weight: 700; color: var(--dc-accent); }
+.dc-last { display: grid; gap: .22rem; }
+.dc-roster { border-top: 2px solid var(--accent); }
+.dc-roster h4, .dc-roster .as-heading small { color: var(--accent); font-weight: 700; }
+.dc-roster ol { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .4rem; }
+.dc-roster li { min-width: 0; display: flex; align-items: center; gap: .45rem; font-size: .93rem; }
+.dc-number { width: 2rem; flex: none; font-variant-numeric: tabular-nums; font-size: .82rem; color: var(--as-muted); }
+#as-discord-error { margin-bottom: 1rem; }
+@media (max-width: 680px) {
+  .dc-options { grid-template-columns: minmax(0, 1fr); }
+  .dc-test-field > button, .dc-picker > label { flex-basis: 100%; }
+  .dc-preview { min-height: 2rem; }
+  .dc-actions > button { flex: 1 1 auto; }
+}

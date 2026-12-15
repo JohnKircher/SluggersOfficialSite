@@ -2,7 +2,6 @@ import { POSITIONS, STAT_RULES, CLASSES, TRAJECTORIES } from '/scripts/season9-r
 import { closePortraitPicker, enhancePortraitSelect } from '/season9/portraits.mjs';
 import { loadChemistry, rosterLinks, miiSuggestion, renderFieldLinks, renderBattingLinks } from '/scripts/lineup-chemistry.mjs';
 import { miiChemistry } from './mii-chemistry.mjs';
-import { renderDiscordDraft } from './discord-panel.mjs';
 
 const api = '/api/all-star';
 const localRunner = 'http://127.0.0.1:8797/';
@@ -108,24 +107,18 @@ async function request(path, payload) {
 
 async function perform(action, fields, message) {
   if (busy) return false;
-  const discord = action.startsWith('discord-');
   changeVersion++;
   busy = true;
   feedback('');
-  byId('as-discord-error').hidden = true;
   try {
     const response = await request('/actions', { action, ...fields });
-    if (!discord) dirty = false;
+    dirty = false;
     if (action === 'assign-miis' || action === 'launch' || action === 'undo') miiDraftEdits.clear();
-    applyState(response.state ?? await request('/state'), !discord);
+    applyState(response.state ?? await request('/state'), true);
     feedback(message);
     return true;
   } catch (error) {
-    if (discord) {
-      const notice = byId('as-discord-error');
-      notice.textContent = error.message;
-      notice.hidden = false;
-    } else feedback(error.message, true);
+    feedback(error.message, true);
     return false;
   } finally {
     busy = false;
@@ -200,15 +193,11 @@ function renderSeries() {
   target.replaceChildren(...cards, ...scores);
 }
 
-function manualDraftAllowed() {
-  return commissioner && (!state.discord || (state.discord.mode === 'live' && state.discord.status === 'complete'));
-}
-
 function renderDraft() {
   const { draft } = state;
   const current = team(draft.currentTeamId);
   byId('as-draft-status').textContent = draft.complete ? 'Draft complete' : `Pick ${draft.picks.length + 1} of 18 · ${current?.name ?? 'Waiting'}`;
-  byId('as-rosters').replaceChildren(...state.teams.map(club => {
+  byId('as-rosters').replaceChildren(...draft.order.map(team).map(club => {
     const roster = club.roster ?? [];
     return el('article', `as-panel as-roster as-${club.id}`, el('h3', '', club.name),
       el('p', 'as-muted', `${club.captain} (captain) · ${club.members.filter(name => name !== club.captain).join(' · ')}`),
@@ -220,7 +209,7 @@ function renderDraft() {
   }));
   const controls = byId('as-draft-controls');
   controls.replaceChildren();
-  if (manualDraftAllowed() && draft.picks.length && state.games.every(game => ['pending-draft', 'upcoming'].includes(game.status))) {
+  if (commissioner && draft.picks.length && state.games.every(game => ['pending-draft', 'upcoming'].includes(game.status))) {
     controls.append(button('Undo last pick', () => perform('undo', { expectedPick: draft.picks.length }, 'Last pick removed.')));
   }
   renderPool();
@@ -355,7 +344,7 @@ function renderPool() {
         ? 'Try ' + suggestion.color + ' for links to ' + suggestion.targets.map(player => player.name).join(', ')
         : 'Chemistry depends on the Mii color and gender.'));
     }
-    if (manualDraftAllowed() && !drafted && !state.draft.complete) item.append(button('Draft', () =>
+    if (commissioner && !drafted && !state.draft.complete) item.append(button('Draft', () =>
       perform('pick', { playerId: row.id, expectedPick: state.draft.picks.length }, `${row.name} drafted.`), 'as-primary'));
     return item;
   }));
@@ -493,27 +482,20 @@ function runnerLink() {
   return link;
 }
 
-function renderAdmin(preserveLineup = false) {
-  if (!preserveLineup) closePortraitPicker();
+function renderAdmin() {
+  closePortraitPicker();
   const panel = byId('as-admin');
   byId('as-signin').hidden = commissioner;
   byId('as-signout').hidden = !commissioner;
   panel.hidden = !commissioner;
   if (!commissioner) {
     panel.replaceChildren();
-    for (const id of ['as-discord', 'as-discord-error']) {
-      byId(id).hidden = true;
-      byId(id).replaceChildren();
-    }
     return;
   }
-  renderDiscordDraft(byId('as-discord'), state, { el, button, label, select, playerName, perform });
-  if (preserveLineup) return;
   if (!state.draft.complete) {
     const link = el('a', 'as-button', 'Go to the draft board');
     link.href = '#draft';
-    const note = state.discord ? 'The public board shows official picks only.' : 'You can also draft directly on the board as commissioner.';
-    panel.replaceChildren(el('div', 'as-actions', el('p', 'as-muted', note), link));
+    panel.replaceChildren(el('div', 'as-actions', el('p', 'as-muted', 'Draft nine players for each team to open game setup.'), link));
     return;
   }
   const game = state.games.find(row => row.id === selectedGame) ?? state.games.find(row => !row.result) ?? state.games[0];
@@ -556,22 +538,10 @@ function renderAdmin(preserveLineup = false) {
 }
 
 function applyState(data, force = false) {
-  // Test picks and bot status can change while a commissioner edits an
-  // official lineup. Keep that form mounted and the two drafts independent.
-  const incoming = data.state ?? data;
-  const roomOnly = !force && commissioner && state
-    ? { ...state, discord: incoming.discord, discordBot: incoming.discordBot } : null;
-  const next = dirty && roomOnly ? roomOnly : incoming;
+  const next = data.state ?? data;
   const key = JSON.stringify(next);
   if (!force && key === signature) return;
   signature = key;
-  if (roomOnly && JSON.stringify(roomOnly) === key) {
-    const hadControls = manualDraftAllowed();
-    state = next;
-    if (hadControls !== manualDraftAllowed()) renderDraft();
-    renderAdmin(state.draft.complete);
-    return;
-  }
   state = next;
   byId('as-load').hidden = true;
   renderSeries();
@@ -581,7 +551,7 @@ function applyState(data, force = false) {
 }
 
 async function refresh(initial = false) {
-  if (polling || busy || (dirty && !state?.discord) || (!initial && document.hidden)) return;
+  if (polling || busy || dirty || (!initial && document.hidden)) return;
   // A slower poll from before a pick or sign-out must not restore stale controls.
   const version = changeVersion;
   polling = true;
@@ -589,7 +559,7 @@ async function refresh(initial = false) {
     if (commissioner || initial) {
       try {
         const data = await request('/state');
-        if (busy || version !== changeVersion) return;
+        if (busy || dirty || version !== changeVersion) return;
         commissioner = true;
         applyState(data, initial);
         return;

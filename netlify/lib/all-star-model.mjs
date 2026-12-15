@@ -11,6 +11,8 @@ export const STADIUM = Object.freeze({
 });
 export const LIMITS = Object.freeze({ roster: 9, stars: 3, points: 60, class: 2, trajectory: 2 });
 const SIDES = ['home', 'away'];
+// The first draft pick is independent of home field in the series.
+const DRAFT_ORDER = Object.freeze(['jmo', 'carby']);
 const TEAMS = [
   { id: 'carby', name: 'Team Carby', captain: 'Carby', members: ['Carby', 'BenT', 'Julian', 'Kircher'] },
   { id: 'jmo', name: 'Team Jmo', captain: 'Jmo', members: ['Jmo', 'HarryKirch', 'Tom', 'BenR'] },
@@ -69,7 +71,7 @@ function draftComplete(event) {
 }
 
 function currentTeamId(event) {
-  return draftComplete(event) ? null : TEAMS[event.picks.length % TEAMS.length].id;
+  return draftComplete(event) ? null : DRAFT_ORDER[event.picks.length % DRAFT_ORDER.length];
 }
 
 function draftedMiis(event) {
@@ -169,7 +171,7 @@ export function viewAllStarEvent(event, commissioner = false) {
     teams: event.teams,
     pool,
     draft: {
-      order: TEAMS.map(team => team.id), picks: event.picks,
+      order: DRAFT_ORDER, picks: event.picks,
       currentTeamId: currentTeamId(event), complete: draftComplete(event),
     },
     games: event.games.map(game => {

@@ -1,9 +1,8 @@
-import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import {
-  AllStarError, EVENT_ID, allStarRunnerAction, allStarRunnerQueue,
+  AllStarError, EVENT_ID, allStarRunnerAction, allStarRunnerQueue, commissionerAction,
   newAllStarEvent, publishAllStarResults, viewAllStarEvent,
 } from './all-star-model.mjs';
-import { botAction, manageDraft, privateView } from './discord-draft.mjs';
 
 const PREFIX = '/api/all-star';
 const COOKIE = '__Host-sluggers-all-star';
@@ -95,18 +94,12 @@ async function update(store, operation) {
 
 export function createAllStarWorkspace({ openStore, adminSecret, runnerToken, now = Date.now }) {
   const binding = hasSecret(adminSecret) ? hash(adminSecret) : null;
-  const draftKey = binding && createHmac('sha256', adminSecret).update('sluggers/all-star/discord-draft/v1').digest('hex');
   return async function allStarWorkspace(request) {
     try {
       const url = new URL(request.url);
       if (!url.pathname.startsWith(PREFIX + '/')) throw new AllStarError(404, 'This All-Star route is unavailable.');
       const route = url.pathname.slice(PREFIX.length).replace(/\/$/, '');
       const method = request.method;
-      if (method === 'POST' && route === '/discord') {
-        if (!authenticate(draftKey, bearer(request))) throw new AllStarError(401, 'Draft bot authorization required.');
-        const form = await readJSON(request, ACTION_LIMIT);
-        return reply(await update(openStore(), record => botAction(record, form, now())));
-      }
       const runnerRoute = route === '/runner' || route.startsWith('/runner/') || (route === '/results' && method === 'PUT');
       if (runnerRoute && !authenticate(runnerToken, bearer(request))) {
         throw new AllStarError(401, 'Windows runner authorization required.');
@@ -167,14 +160,14 @@ export function createAllStarWorkspace({ openStore, adminSecret, runnerToken, no
       if (method === 'GET' && ['/account', '/state'].includes(route)) {
         const { data } = await readRecord(store);
         requireSession(data, key, binding, time);
-        return route === '/account' ? reply({ ok: true, identity: IDENTITY }) : reply(privateView(data, time));
+        return route === '/account' ? reply({ ok: true, identity: IDENTITY }) : reply(viewAllStarEvent(data.event, true));
       }
       if (method === 'POST' && route === '/actions') {
         const form = await readJSON(request, ACTION_LIMIT);
         const state = await update(store, record => {
           requireSession(record, key, binding, time);
-          manageDraft(record, form, time);
-          return { result: privateView(record, time) };
+          commissionerAction(record.event, form);
+          return { result: viewAllStarEvent(record.event, true) };
         });
         return reply({ ok: true, state });
       }

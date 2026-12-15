@@ -60,7 +60,7 @@ async function draftLeague(api) {
     const result = await api.action({ action: 'pick', expectedPick: index, playerId: player.id });
     assert.equal(result.status, 200, JSON.stringify(result.data));
     state = result.data.state;
-    assert.equal(state.draft.picks.at(-1).teamId, index % 2 ? 'jmo' : 'carby');
+    assert.equal(state.draft.picks.at(-1).teamId, index % 2 ? 'carby' : 'jmo');
   }
   return state;
 }
@@ -136,7 +136,9 @@ test('the public board is independent and only the commissioner can draft', asyn
   assert.equal(initial.pool.length, 30);
   assert.equal(initial.pool.filter(row => row.mii).length, 6);
   assert.deepEqual(initial.teams.map(row => row.members), [['Carby', 'BenT', 'Julian', 'Kircher'], ['Jmo', 'HarryKirch', 'Tom', 'BenR']]);
-  assert.equal(initial.draft.currentTeamId, 'carby');
+  assert.deepEqual(initial.draft.order, ['jmo', 'carby']);
+  assert.equal(initial.draft.currentTeamId, 'jmo');
+  assert.deepEqual(initial.games.map(game => game.homeId), ['carby', 'jmo', 'carby']);
   assert.ok(initial.games.every(game => game.status === 'pending-draft' && !Object.hasOwn(game, 'submissions')));
   assert.equal((await api.request('/state')).status, 401);
   assert.equal((await api.request('/runner')).status, 401);
@@ -144,10 +146,15 @@ test('the public board is independent and only the commissioner can draft', asyn
   assert.equal((await api.request('/actions', { body: pick })).status, 401);
   await api.signIn();
   assert.equal((await api.request('/actions', { body: pick, commissioner: true, origin: 'https://elsewhere.example' })).status, 403);
-  assert.equal((await api.action(pick)).status, 200);
+  const first = await api.action(pick);
+  assert.equal(first.status, 200);
+  assert.equal(first.data.state.draft.currentTeamId, 'carby');
+  const board = (await api.request('/public')).data;
+  assert.deepEqual(board.draft.picks, [{ teamId: 'jmo', playerId: pick.playerId }]);
+  assert.equal(board.teams.find(team => team.id === 'jmo').roster[0].id, pick.playerId);
   assert.equal((await api.action(pick)).status, 409);
   assert.equal((await api.action({ ...pick, expectedPick: 1 })).status, 422);
-  assert.equal((await api.action({ action: 'undo', expectedPick: 1 })).data.state.draft.currentTeamId, 'carby');
+  assert.equal((await api.action({ action: 'undo', expectedPick: 1 })).data.state.draft.currentTeamId, 'jmo');
   assert.equal((await api.request('/sign-out', { body: {}, commissioner: true })).status, 200);
   assert.equal((await api.request('/account', { commissioner: true })).status, 401);
 });
@@ -156,6 +163,7 @@ test('cards support stacked stars and separate edit budgets with fixed stadium a
   const api = setup();
   const state = await draftLeague(api);
   assert.equal(state.draft.complete, true);
+  assert.equal(state.draft.currentTeamId, null);
   assert.deepEqual(state.teams.map(team => team.roster.length), [9, 9]);
   const base = card(state.teams[0]);
   const save = submission => api.action({ action: 'submit', matchId: state.games[0].id, side: 'home', submission });

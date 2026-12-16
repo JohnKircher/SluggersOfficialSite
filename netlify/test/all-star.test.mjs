@@ -97,6 +97,9 @@ async function claimGame(api, matchId) {
   const reply = await api.runnerAction('claim', matchId, attemptId);
   assert.equal(reply.status, 200, JSON.stringify(reply.data));
   assert.equal(reply.data.attemptId, attemptId);
+  const third = matchId === 'a26-03';
+  assert.equal(reply.data.fixture.stadium.id, third ? 'peach-ice-garden-day' : 'mario-stadium-night');
+  assert.equal(reply.data.fixture.innings, third ? 9 : 7);
   return { fixture: reply.data.fixture, attemptId };
 }
 
@@ -109,14 +112,14 @@ function boxScore(fixture, attemptId, winner) {
     });
     const score = teamId === winner ? 3 : 1;
     return {
-      side, name: teamName, clubId: teamId, inningRuns: [score, 0, null], score, lineup,
+      side, name: teamName, clubId: teamId, inningRuns: [score, ...Array(fixture.innings - 1).fill(0)], score, lineup,
       batting: lineup.map(row => ({ ...row, counts: { AB: 2, Hits: 1 }, positions: ['P'] })),
-      pitching: [{ ...lineup[0], outs: 21, counts: { Strikeouts: 4 } }],
+      pitching: [{ ...lineup[0], outs: fixture.innings * 3, counts: { Strikeouts: 4 } }],
     };
   });
   return {
-    matchId: fixture.matchId, attemptId, teams, stadium: 'Mario Stadium', day: 'night',
-    playedAt: '2026-12-06T23:00:00Z', innings: 7, mvp: null,
+    matchId: fixture.matchId, attemptId, teams, stadium: fixture.stadium.venue, day: fixture.stadium.time,
+    playedAt: '2026-12-06T23:00:00Z', innings: fixture.innings, mvp: null,
   };
 }
 
@@ -124,7 +127,7 @@ function envelope(...matches) {
   const player = matches[0].teams[0].lineup[0];
   return { revision: matches.length, snapshot: {
     season: { id: 'all-star-2026', label: '2026 All-Star Series' }, matches, standings: [],
-    seasonStats: { batting: [{ playerId: player.playerId, name: player.displayName, hits: 1 }], pitching: [] },
+    seasonStats: { batting: [{ playerId: player.playerId, name: player.displayName, hits: matches.length }], pitching: [] },
     allTimeStats: { batting: [], pitching: [], note: 'All-Star series only.' },
     leaders: { batting: [], pitching: [] }, awards: { mvp: [] },
   } };
@@ -242,7 +245,7 @@ test('commissioner can repeat Mii chemistry across both teams and claimed cards 
   assert.equal((await save(assignments)).status, 409);
 });
 
-test('runner publishes only claimed games, with retry safety and a stopping rule when a team wins twice', async () => {
+test('runner publishes only claimed games and preserves the sweep through a bonus game', async () => {
   const api = setup();
   const state = await draftLeague(api);
   const firstId = await saveCards(api, state, 0);
@@ -261,6 +264,7 @@ test('runner publishes only claimed games, with retry safety and a stopping rule
   const score = boxScore(replay.fixture, replay.attemptId, 'carby');
   const daylight = { ...score, day: 'day' };
   assert.equal((await api.publish(envelope(daylight))).status, 422);
+  assert.equal((await api.publish(envelope({ ...score, innings: 9 }))).status, 422);
   assert.equal((await api.request('/results', { method: 'PUT', body: envelope(score) })).status, 401);
   assert.equal((await api.publish(envelope(score))).data.published, true);
   assert.equal((await api.publish(envelope(score))).data.published, false);
@@ -272,7 +276,11 @@ test('runner publishes only claimed games, with retry safety and a stopping rule
   const final = boxScore(second.fixture, second.attemptId, 'carby');
   assert.equal((await api.publish(envelope(score, final))).status, 200);
   const { data: publicState } = await api.request('/public');
-  assert.deepEqual(publicState.games.map(game => game.status), ['final', 'final', 'not-needed']);
+  assert.deepEqual(publicState.games.map(game => game.status), ['final', 'final', 'ready']);
+  assert.equal(publicState.games[2].bonus, true);
+  assert.equal(publicState.games[2].canLaunch, true);
+  assert.equal(publicState.games[2].stadium, 'Peach Ice Garden (Day)');
+  assert.equal(publicState.games[2].innings, 9);
   assert.equal(publicState.winnerId, 'carby');
   assert.equal(publicState.standings[0].wins, 2);
   assert.equal(publicState.games[0].result.attemptId, undefined);
@@ -282,8 +290,43 @@ test('runner publishes only claimed games, with retry safety and a stopping rule
   assert.equal((await api.publish(envelope(score, final))).data.published, false);
   assert.equal((await api.request('/public')).data.stats.batting[0].mvps, 0);
   assert.equal((await api.action({ action: 'mvp', matchId: firstId, playerId: mvp.playerId })).data.state.games[0].result.mvp.playerId, mvp.playerId);
+  assert.equal(await saveCards(api, state, 2), thirdId);
+  const third = await claimGame(api, thirdId);
+  const bonus = boxScore(third.fixture, third.attemptId, 'jmo');
+  for (const invalid of [{ stadium: 'Mario Stadium' }, { day: 'night' }, { innings: 7 }]) {
+    assert.equal((await api.publish(envelope(score, final, { ...bonus, ...invalid }))).status, 422);
+  }
+  assert.equal((await api.publish(envelope(score, final, bonus))).data.published, true);
+  assert.equal((await api.publish(envelope(score, final, bonus))).data.published, false);
+  assert.equal((await api.runnerAction('complete', thirdId, third.attemptId)).data.completed, true);
+  assert.equal((await api.action({ action: 'mvp', matchId: thirdId, playerId: mvp.playerId })).status, 200);
+  const after = (await api.request('/public')).data;
+  assert.equal(after.winnerId, 'carby');
+  assert.deepEqual(after.standings, publicState.standings);
+  assert.equal(after.games[2].bonus, true);
+  assert.equal(after.games[2].result.mvp.playerId, mvp.playerId);
+  assert.equal(after.stats.batting[0].mvps, 2);
+  assert.equal(after.stats.batting[0].hits, 3);
+  assert.deepEqual(after.games.map(game => game.status), ['final', 'final', 'final']);
   assert.equal((await api.action({ action: 'launch', matchId: thirdId })).status, 409);
   assert.deepEqual((await api.request('/runner', { runner: true })).data.fixtures, []);
+});
+
+test('a Jmo sweep stays 2–0 even when Jmo also wins the bonus game', async () => {
+  const api = setup();
+  const state = await draftLeague(api);
+  const scores = [];
+  for (const index of [0, 1, 2]) {
+    const matchId = await saveCards(api, state, index);
+    const { fixture, attemptId } = await claimGame(api, matchId);
+    scores.push(boxScore(fixture, attemptId, 'jmo'));
+    assert.equal((await api.publish(envelope(...scores))).status, 200);
+  }
+  const { data } = await api.request('/public');
+  assert.equal(data.winnerId, 'jmo');
+  assert.deepEqual(data.standings.map(team => team.wins), [0, 2]);
+  assert.equal(data.games[2].bonus, true);
+  assert.equal(data.games[2].status, 'final');
 });
 
 test('a split series unlocks the deciding game and retains all three box scores', async () => {
@@ -299,4 +342,7 @@ test('a split series unlocks the deciding game and retains all three box scores'
   const { data } = await api.request('/results');
   assert.equal(data.winnerId, 'jmo');
   assert.deepEqual(data.matches.map(game => game.matchId), ['a26-01', 'a26-02', 'a26-03']);
+  const board = (await api.request('/public')).data;
+  assert.equal(board.games[2].bonus, false);
+  assert.deepEqual(board.standings.map(team => team.wins), [1, 2]);
 });

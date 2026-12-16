@@ -9,6 +9,12 @@ export const EVENT_LABEL = '2026 All-Star Series';
 export const STADIUM = Object.freeze({
   id: 'mario-stadium-night', label: 'Mario Stadium (Night)', venue: 'Mario Stadium', family: 'mario-stadium', time: 'night',
 });
+const ICE_GARDEN = Object.freeze({
+  id: 'peach-ice-garden-day', label: 'Peach Ice Garden (Day)', venue: 'Peach Ice Garden', family: 'peach-ice-garden', time: 'day',
+});
+function gameRules(game) {
+  return game.id === 'a26-03' ? { stadium: ICE_GARDEN, innings: 9 } : { stadium: STADIUM, innings: 7 };
+}
 export const LIMITS = Object.freeze({ roster: 9, stars: 3, points: 60, class: 2, trajectory: 2 });
 const SIDES = ['home', 'away'];
 // The first draft pick is independent of home field in the series.
@@ -138,20 +144,22 @@ function standingsFor(event, matches) {
 }
 
 function seriesStatus(event, matches = resultsWithAwards(event)) {
-  const standings = standingsFor(event, matches);
+  // Only title games determine the series score. All three count toward player totals.
+  const opening = standingsFor(event, matches.filter(match => match.matchId !== 'a26-03'));
+  const sweep = opening.some(team => team.wins === 2);
+  const standings = sweep ? opening : standingsFor(event, matches);
   const winnerId = standings.find(team => team.wins === 2)?.id ?? null;
   const finished = new Map(matches.map(match => [match.matchId, match]));
-  const nextId = winnerId || !draftComplete(event) ? null : event.games.find(game => !finished.has(game.id))?.id ?? null;
-  return { standings, winnerId, finished, nextId };
+  const nextId = !draftComplete(event) ? null : event.games.find(game => !finished.has(game.id))?.id ?? null;
+  return { standings, winnerId, finished, nextId, sweep };
 }
 
 function isReady(game) {
   return SIDES.every(side => Boolean(game.submissions[side]));
 }
 
-function gameStatus(event, game, result, winnerId) {
+function gameStatus(event, game, result) {
   if (result) return 'final';
-  if (winnerId) return 'not-needed';
   if (!draftComplete(event)) return 'pending-draft';
   if (game.claimId) return 'running';
   if (game.queued) return 'queued';
@@ -160,7 +168,7 @@ function gameStatus(event, game, result, winnerId) {
 
 export function viewAllStarEvent(event, commissioner = false) {
   const matches = resultsWithAwards(event);
-  const { standings, winnerId, finished, nextId } = seriesStatus(event, matches);
+  const { standings, winnerId, finished, nextId, sweep } = seriesStatus(event, matches);
   const miis = draftedMiis(event);
   const chemistryReady = miiSetupReady(miis);
   const mvps = new Map();
@@ -177,13 +185,15 @@ export function viewAllStarEvent(event, commissioner = false) {
     games: event.games.map(game => {
       const { id, number, homeId, awayId, submissions } = game;
       const result = finished.get(id) ?? null;
-      const status = gameStatus(event, game, result, winnerId);
+      const status = gameStatus(event, game, result);
+      const { stadium, innings } = gameRules(game);
       return {
+        stadium: stadium.label, innings, bonus: sweep && id === 'a26-03',
         id, number, homeId, awayId, status, result, ready: isReady(game), canLaunch: chemistryReady && nextId === id && status === 'ready',
         ...(commissioner ? { submissions } : {}),
       };
     }),
-    standings, winnerId, stadium: STADIUM.label, limits: LIMITS,
+    standings, winnerId, stadium: nextId ? gameRules(getGame(event, nextId)).stadium.label : null, limits: LIMITS,
     ...(commissioner ? { miiSetup: {
       options: miiSlotOptions, locked: miiSetupLocked(event), ready: chemistryReady,
       canEdit: draftComplete(event) && miis.length > 0 && !miiSetupLocked(event),
@@ -276,7 +286,7 @@ export function commissionerAction(event, form) {
   }
   if (!['submit', 'launch', 'cancel-launch', 'mvp'].includes(action)) fail(400, 'Choose an All-Star action.');
   const game = getGame(event, form.matchId);
-  const { finished, winnerId, nextId } = seriesStatus(event);
+  const { finished, nextId } = seriesStatus(event);
   if (action === 'mvp') {
     const result = finished.get(game.id);
     if (!result) fail(409, 'Wait until this game has a box score.');
@@ -291,12 +301,13 @@ export function commissionerAction(event, form) {
     return;
   }
   if (!draftComplete(event)) fail(409, 'Complete the draft first.');
-  if (winnerId || finished.has(game.id) || game.claimId) fail(409, 'This game is locked or the series is complete.');
+  if (finished.has(game.id) || game.claimId) fail(409, 'This game is locked or already complete.');
   if (action === 'submit') {
     const { side, submission } = form;
     if (!SIDES.includes(side)) fail(422, 'Choose the home or away team.');
     if (game.queued) fail(409, 'Cancel the launch before changing game cards.');
     game.submissions[side] = checkedCard(side, submission, getTeam(event, game[`${side}Id`]).roster);
+    if (game.id === 'a26-03') game.submissions[side].stadium = ICE_GARDEN;
   } else if (action === 'cancel-launch') {
     game.queued = false;
   } else {
@@ -312,7 +323,7 @@ function lockedFixture(event, game) {
     const team = getTeam(event, game[`${side}Id`]);
     return [side, { teamId: team.id, teamName: team.name, roster: team.roster, submission: game.submissions[side] }];
   }));
-  return { seasonId: EVENT_ID, matchId: game.id, stadium: STADIUM, ...teams };
+  return { seasonId: EVENT_ID, matchId: game.id, ...gameRules(game), ...teams };
 }
 
 export function allStarRunnerQueue(event) {
@@ -363,7 +374,10 @@ function checkedResult(game, match) {
   if (game.claimId !== match.attemptId || !game.queued || !isReady(game)) {
     fail(409, 'The box score must come from the attempt that claimed this game.');
   }
-  if (match.stadium !== STADIUM.venue || match.day !== STADIUM.time) fail(422, 'All All-Star games are at Mario Stadium at night.');
+  const { stadium, innings } = gameRules(game);
+  if (match.stadium !== stadium.venue || match.day !== stadium.time || match.innings !== innings) {
+    fail(422, `Game ${game.number} requires ${stadium.label} and ${innings} innings.`);
+  }
   for (const team of match.teams) {
     const { side, clubId, lineup, batting, pitching } = team;
     const expected = game.submissions[side];

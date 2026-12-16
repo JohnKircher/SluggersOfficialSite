@@ -141,13 +141,16 @@ function table(headings, rows, description) {
   return scroller;
 }
 
+const gameTitle = game => `Game ${game.number}${game.bonus ? ' · Bonus' : ''}`;
+const gameVenue = game => `${game.stadium} · ${game.innings} innings`;
+
 function boxScore(game, open) {
   const match = game.result;
   const clubs = [...match.teams].sort((a, b) => a.side === b.side ? 0 : a.side === 'away' ? -1 : 1);
   const highest = Math.max(0, ...clubs.map(club => (club.inningRuns ?? []).length));
   const headings = ['Team', ...Array.from({ length: highest }, (_, i) => i + 1), 'Final'];
   const lines = clubs.map(club => [club.displayName ?? club.name, ...Array.from({ length: highest }, (_, i) => format(club.inningRuns?.[i])), club.score]);
-  const details = el('details', 'as-box', el('summary', '', `Game ${game.number} box score`), table(headings, lines, 'Runs by inning'));
+  const details = el('details', 'as-box', el('summary', '', `${gameTitle(game)} box score`), el('p', 'as-muted', gameVenue(game)), table(headings, lines, 'Runs by inning'));
   details.dataset.gameBox = game.id;
   details.open = open;
   if (match.mvp) details.append(el('p', 'as-muted', `★ MVP · ${match.mvp.name}`));
@@ -168,6 +171,8 @@ function boxScore(game, open) {
 
 function renderSeries() {
   const winner = team(state.winnerId);
+  const featured = state.games.find(game => !game.result) ?? state.games.at(-1);
+  byId('as-venue').textContent = `${gameTitle(featured)} · ${gameVenue(featured)}`;
   byId('as-score').replaceChildren(...state.teams.map(club => {
     const wins = state.standings?.find(row => row.id === club.id)?.wins ?? 0;
     return el('div', `as-${club.id}`, el('span', '', club.name), el('strong', '', String(wins)), el('small', 'as-muted', wins === 1 ? 'win' : 'wins'));
@@ -181,7 +186,9 @@ function renderSeries() {
     const score = side => format(game.result?.teams.find(club => club.side === side)?.score);
     const match = el('div', 'as-matchup', el('span', '', name('away')), el('strong', '', score('away')),
       el('span', '', name('home')), el('strong', '', score('home')));
-    return el('article', 'as-game', el('div', 'as-heading', el('h3', '', `Game ${game.number}`), el('span', 'as-pill', status)), match,
+    return el('article', 'as-game', el('div', 'as-heading', el('h3', '', gameTitle(game)), el('span', 'as-pill', status)),
+      el('span', 'as-muted', gameVenue(game)), match,
+      game.bonus ? el('span', 'as-muted', 'Counts toward All-Star player stats. The series score stays 2–0.') : null,
       game.result?.mvp ? el('span', 'as-muted', `★ ${game.result.mvp.name}`) : null,
       game.result ? button('View box score', () => {
         const details = target.querySelector(`[data-game-box="${game.id}"]`);
@@ -501,7 +508,7 @@ function renderAdmin() {
   const game = state.games.find(row => row.id === selectedGame) ?? state.games.find(row => !row.result) ?? state.games[0];
   selectedGame = game.id;
   const club = team(game[`${selectedSide}Id`]);
-  const gameSelect = select(state.games.map(row => [row.id, `Game ${row.number} · ${descriptions[row.status] ?? row.status}`]), game.id, 'Game');
+  const gameSelect = select(state.games.map(row => [row.id, `${gameTitle(row)} · ${descriptions[row.status] ?? row.status}`]), game.id, 'Game');
   const sideSelect = select(['away', 'home'].map(side => [side, `${team(game[`${side}Id`]).name} (${side})`]), selectedSide, 'Team');
   for (const selectNode of [gameSelect, sideSelect]) selectNode.addEventListener('change', () => {
     if (dirty && !window.confirm('Discard unsaved lineup changes?')) {
@@ -521,7 +528,7 @@ function renderAdmin() {
   launch.disabled = !game.canLaunch;
   const controls = el('div', 'as-admin-toolbar', label('Game', gameSelect), label('Team', sideSelect), launch, runnerLink());
   if (game.status === 'queued') controls.append(button('Remove from queue', () => perform('cancel-launch', { matchId: game.id }, 'Game removed from the queue.')));
-  const body = [miiSetup(), controls, el('p', 'as-muted', 'On the Dolphin PC, double-click Sluggers Match Runner on the desktop before opening the local runner. The link reconnects to a running app.')];
+  const body = [miiSetup(), controls, el('strong', '', gameVenue(game)), el('p', 'as-muted', 'On the Dolphin PC, double-click Sluggers Match Runner on the desktop before opening the local runner. The link reconnects to a running app.')];
   if (['ready', 'upcoming'].includes(game.status) && club?.roster.length === 9) {
     body.push(el('p', 'as-muted', `Saved lineups · ${['away', 'home'].map(side => `${team(game[`${side}Id`]).name}: ${game.submissions?.[side] ? 'ready' : 'pending'}`).join(' · ')}`), lineupEditor(game, club));
   } else if (game.result) {
